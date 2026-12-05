@@ -389,16 +389,41 @@ public class DiceLogicTest {
 
     @Test
     public void boardWidthReduction_leavesBalancedSideMarginsAndRespectsShortScreens() {
-        // Modern 1080x2400 phone -> 100% full-width 1:1 square board = 1080px
-        assertEquals(1080, MainActivity.computeBoardWidthPx(1080, 2400));
-        // Classic 720x1280 phone -> 100% full-width 1:1 square board = 720px
-        assertEquals(720, MainActivity.computeBoardWidthPx(720, 1280));
-        // Old small 480x800 phone -> 100% full-width 1:1 square board = 480px
-        assertEquals(480, MainActivity.computeBoardWidthPx(480, 800));
-        // Tiny 320x480 phone -> 100% full-width 1:1 square board = 320px (fits within 72% of 480 = 346px)
-        assertEquals(320, MainActivity.computeBoardWidthPx(320, 480));
+        // Modern 1080x2400 phone -> 95.7% 1:1 square board = 1034px (balanced ~23px side margins)
+        assertEquals(1034, MainActivity.computeBoardWidthPx(1080, 2400));
+        // Reference 720x1600 / 720x1280 phone -> 95.7% = 689px (exact reference board width with ~15.5px margins)
+        assertEquals(689, MainActivity.computeBoardWidthPx(720, 1280));
+        // Old small 480x800 phone -> 95.7% = 459px
+        assertEquals(459, MainActivity.computeBoardWidthPx(480, 800));
+        // Tiny 320x480 phone -> 95.7% = 306px (fits within 72% of 480 = 346px)
+        assertEquals(306, MainActivity.computeBoardWidthPx(320, 480));
         // Very short / square-ish 600x700 display -> capped at 72% of height = 504px so dice pads never clip
         assertEquals(504, MainActivity.computeBoardWidthPx(600, 700));
+    }
+
+    @Test
+    public void dicePadMetrics_matchReferenceProportionsAndCenterDiceAcrossScreenSizes() {
+        // Exact 720x1600 reference board (689px wide)
+        MainActivity.DicePadMetrics ref = MainActivity.computeDicePadMetrics(689);
+        assertEquals(198, ref.padWidthPx);
+        assertEquals(107, ref.padHeightPx);
+        assertEquals(54, ref.padHorizontalInsetPx);
+        assertEquals(19, ref.padVerticalGapPx);
+        assertTrue(ref.diceWidthPx >= 115 && ref.diceWidthPx <= 125);
+        assertTrue(ref.diceHeightPx > ref.diceWidthPx);
+        assertTrue("Resting dice must sit cleanly inside pink tray vertically", ref.diceBottomMarginPx > 0);
+        assertTrue("Token pin must be inset inside blue tab", ref.pinOuterMarginPx > 0);
+        assertTrue("Hint arrow must have positive size and travel", ref.hintArrowSizePx > 0 && ref.hintArrowTravelPx > 0);
+
+        // Verify proportional scaling across 320dp, 360dp, 411dp, and 480dp boards
+        int[] widths = {306, 689, 1034, 1378};
+        for (int w : widths) {
+            MainActivity.DicePadMetrics m = MainActivity.computeDicePadMetrics(w);
+            assertTrue(m.padWidthPx > 0 && m.padHeightPx > 0);
+            assertTrue(m.padHorizontalInsetPx > 0 && m.padVerticalGapPx > 0);
+            assertTrue("Two pads + insets must leave clean center gap above/below board",
+                    (m.padWidthPx + m.padHorizontalInsetPx) * 2 < w);
+        }
     }
 
     @Test

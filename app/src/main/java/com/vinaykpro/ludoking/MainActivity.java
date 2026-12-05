@@ -20,14 +20,18 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -75,6 +79,8 @@ public class MainActivity extends AppCompatActivity {
     float onePercentWidth,onePercentHeight;
 
     TextView playername1,playername2,playername3,playername4;
+    TextView teamBadge1,teamBadge2,teamBadge3,teamBadge4;
+    DicePadMetrics dicePadMetrics;
 
     EditText editText;
 
@@ -1535,7 +1541,7 @@ public class MainActivity extends AppCompatActivity {
         return shouldSuppressConsecutiveSix(consecutiveSixCount, candidateRoll);
     }
 
-    public static final float BOARD_WIDTH_RATIO = 1.0f;
+    public static final float BOARD_WIDTH_RATIO = 0.957f;
     public static final float BOARD_MAX_HEIGHT_RATIO = 0.72f;
 
     public static int computeBoardWidthPx(int screenWidthPx, int screenHeightPx) {
@@ -1550,6 +1556,89 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         return targetByWidth;
+    }
+
+    public static final class DicePadMetrics {
+        public final int padWidthPx;
+        public final int padHeightPx;
+        public final int padHorizontalInsetPx;
+        public final int padVerticalGapPx;
+        public final int diceWidthPx;
+        public final int diceHeightPx;
+        public final int diceBottomMarginPx;
+        public final int diceInnerHorizontalMarginPx;
+        public final int pinWidthPx;
+        public final int pinHeightPx;
+        public final int pinOuterMarginPx;
+        public final int hintArrowSizePx;
+        public final int hintArrowGapPx;
+        public final int hintArrowTravelPx;
+
+        public DicePadMetrics(
+                int padWidthPx,
+                int padHeightPx,
+                int padHorizontalInsetPx,
+                int padVerticalGapPx,
+                int diceWidthPx,
+                int diceHeightPx,
+                int diceBottomMarginPx,
+                int diceInnerHorizontalMarginPx,
+                int pinWidthPx,
+                int pinHeightPx,
+                int pinOuterMarginPx,
+                int hintArrowSizePx,
+                int hintArrowGapPx,
+                int hintArrowTravelPx
+        ) {
+            this.padWidthPx = padWidthPx;
+            this.padHeightPx = padHeightPx;
+            this.padHorizontalInsetPx = padHorizontalInsetPx;
+            this.padVerticalGapPx = padVerticalGapPx;
+            this.diceWidthPx = diceWidthPx;
+            this.diceHeightPx = diceHeightPx;
+            this.diceBottomMarginPx = diceBottomMarginPx;
+            this.diceInnerHorizontalMarginPx = diceInnerHorizontalMarginPx;
+            this.pinWidthPx = pinWidthPx;
+            this.pinHeightPx = pinHeightPx;
+            this.pinOuterMarginPx = pinOuterMarginPx;
+            this.hintArrowSizePx = hintArrowSizePx;
+            this.hintArrowGapPx = hintArrowGapPx;
+            this.hintArrowTravelPx = hintArrowTravelPx;
+        }
+    }
+
+    public static DicePadMetrics computeDicePadMetrics(int boardWidthPx) {
+        int safeBoard = Math.max(1, boardWidthPx);
+        int padWidth = Math.round(safeBoard * 0.2874f);
+        int padHeight = Math.round(padWidth * (104f / 192f));
+        int insetX = Math.round(safeBoard * 0.0784f);
+        int gapY = Math.round(safeBoard * 0.0275f);
+        int diceWidth = Math.round(padHeight * 1.12f);
+        int diceHeight = Math.round(diceWidth * (120f / 104f));
+        int diceBottomMargin = Math.round(0.510f * padHeight - 0.300f * diceHeight);
+        int diceInnerMargin = Math.round(0.310f * padWidth - 0.500f * diceWidth);
+        int pinWidth = Math.round(padHeight * 0.54f);
+        int pinHeight = Math.round(padHeight * 0.68f);
+        int pinOuterMargin = Math.max(0, Math.round(0.215f * padWidth - (pinWidth / 2f)));
+        int hintSize = Math.round(padHeight * 0.62f);
+        int hintGap = Math.round(padHeight * 0.09f);
+        int hintTravel = Math.max(4, Math.round(padHeight * 0.14f));
+        return new DicePadMetrics(
+                padWidth,
+                padHeight,
+                insetX,
+                gapY,
+                diceWidth,
+                diceHeight,
+                diceBottomMargin,
+                diceInnerMargin,
+                pinWidth,
+                pinHeight,
+                pinOuterMargin,
+                hintSize,
+                hintGap,
+                hintTravel
+        );
     }
 
     public static int computeAntiLoopPenalty(
@@ -2623,10 +2712,11 @@ public class MainActivity extends AppCompatActivity {
 
         globalHandler = new Handler();
 
-        ObjectAnimator animator = ObjectAnimator.ofFloat(hintArrow, "translationX", -20, 20);
+        float arrowTravel = (dicePadMetrics != null) ? dicePadMetrics.hintArrowTravelPx : 14f;
+        ObjectAnimator animator = ObjectAnimator.ofFloat(hintArrow, "translationX", -arrowTravel, arrowTravel);
         animator.setRepeatCount(ValueAnimator.INFINITE);
         animator.setRepeatMode(ValueAnimator.REVERSE);
-        animator.setDuration(250);
+        animator.setDuration(280);
         animator.start();
 
 
@@ -2702,22 +2792,29 @@ public class MainActivity extends AppCompatActivity {
         p3exitbox.getLayoutParams().width = (int) (total * 0.985);
         p4exitbox.getLayoutParams().width = (int) (total * 0.985);
 
-        if(gametype!=4 && gametype!=2) {
+        if(gametype!=4) {
+            int stripPadPx = Math.max(2, Math.round(displayMetrics.density * 3f));
+
             playername1.getLayoutParams().width = (int) (total);
             playername1.getLayoutParams().height = (int) (total);
-            playername1.setRotation(90);
-            playername1.setGravity(Gravity.BOTTOM);
+            playername1.setRotation(-90);
+            playername1.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             playername1.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            playername1.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
             ((ConstraintLayout.LayoutParams)playername1.getLayoutParams()).topMargin = 0;
 
             playername2.setRotation(180);
+            playername2.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
             ((ConstraintLayout.LayoutParams)playername2.getLayoutParams()).topMargin = 0;
+
+            playername3.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
 
             playername4.getLayoutParams().width = (int) (total);
             playername4.getLayoutParams().height = (int) (total);
             playername4.setRotation(-90);
-            playername4.setGravity(Gravity.BOTTOM);
+            playername4.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             playername4.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            playername4.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
         }
 
 
@@ -2887,16 +2984,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (gametype == 2) {
-            for (Player pl : players) {
-                TextView nameTv = getPlayerNameByPosition(pl.getPosition());
-                if (nameTv != null) {
-                    String existingName = nameTv.getText() != null ? nameTv.getText().toString() : "";
-                    String teamLabel = formatTeamBoardLabel(pl.getColor(), existingName);
-                    nameTv.setText(teamLabel);
-                    nameTv.setVisibility(View.VISIBLE);
-                    nameTv.setRotation(0);
-                }
-            }
+            configureTeamUpBadges();
         }
         View.OnTouchListener clickEffect = new View.OnTouchListener() {
             @SuppressLint("ClickableViewAccessibility")
@@ -3656,6 +3744,11 @@ public class MainActivity extends AppCompatActivity {
         playername3 = findViewById(R.id.pname3);
         playername4 = findViewById(R.id.pname4);
 
+        teamBadge1 = findViewById(R.id.teamBadge1);
+        teamBadge2 = findViewById(R.id.teamBadge2);
+        teamBadge3 = findViewById(R.id.teamBadge3);
+        teamBadge4 = findViewById(R.id.teamBadge4);
+
         mainDiceImageView = findViewById(R.id.maindiceimageview);
         hintArrow = findViewById(R.id.hintarrowleft);
 
@@ -3818,6 +3911,173 @@ public class MainActivity extends AppCompatActivity {
         }
         RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(((int)(pxWidth)),((int)(pxWidth)));
         ludoBoard.setLayoutParams(layoutParams);
+
+        dicePadMetrics = computeDicePadMetrics((int) pxWidth);
+        applyDicePadLayoutMetrics(dicePadMetrics);
+    }
+
+    private void applyDicePadLayoutMetrics(DicePadMetrics m) {
+        if (m == null) {
+            return;
+        }
+        applySingleDicePadLayout(R.id.tleftdicebg, R.id.tleftpieceimage, true, true, m);
+        applySingleDicePadLayout(R.id.trightdicebg, R.id.trightpieceimage, false, true, m);
+        applySingleDicePadLayout(R.id.bleftdicebg, R.id.bleftpieceimage, true, false, m);
+        applySingleDicePadLayout(R.id.brightdicebg, R.id.brightpieceimage, false, false, m);
+
+        if (mainDiceImageView != null && mainDiceImageView.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+            ConstraintLayout.LayoutParams diceLps = (ConstraintLayout.LayoutParams) mainDiceImageView.getLayoutParams();
+            diceLps.width = m.diceWidthPx;
+            diceLps.height = m.diceHeightPx;
+            diceLps.bottomMargin = m.diceBottomMarginPx;
+            diceLps.setMarginEnd(m.diceInnerHorizontalMarginPx);
+            diceLps.setMarginStart(0);
+            mainDiceImageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            mainDiceImageView.setLayoutParams(diceLps);
+        }
+        if (hintArrow != null && hintArrow.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+            ConstraintLayout.LayoutParams arrowLps = (ConstraintLayout.LayoutParams) hintArrow.getLayoutParams();
+            arrowLps.width = m.hintArrowSizePx;
+            arrowLps.height = m.hintArrowSizePx;
+            arrowLps.setMarginStart(m.hintArrowGapPx);
+            arrowLps.setMarginEnd(0);
+            hintArrow.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            hintArrow.setLayoutParams(arrowLps);
+        }
+    }
+
+    private void applySingleDicePadLayout(int padId, int pinId, boolean isLeft, boolean isTop, DicePadMetrics m) {
+        View pad = findViewById(padId);
+        if (pad != null && pad.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+            ConstraintLayout.LayoutParams padLps = (ConstraintLayout.LayoutParams) pad.getLayoutParams();
+            padLps.width = m.padWidthPx;
+            padLps.height = m.padHeightPx;
+            if (isLeft) {
+                padLps.setMarginStart(m.padHorizontalInsetPx);
+            } else {
+                padLps.setMarginEnd(m.padHorizontalInsetPx);
+            }
+            if (isTop) {
+                padLps.bottomMargin = m.padVerticalGapPx;
+            } else {
+                padLps.topMargin = m.padVerticalGapPx;
+            }
+            pad.setLayoutParams(padLps);
+        }
+        ImageView pin = findViewById(pinId);
+        if (pin != null && pin.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+            ConstraintLayout.LayoutParams pinLps = (ConstraintLayout.LayoutParams) pin.getLayoutParams();
+            pinLps.width = m.pinWidthPx;
+            pinLps.height = m.pinHeightPx;
+            if (isLeft) {
+                pinLps.setMarginStart(m.pinOuterMarginPx);
+                pinLps.setMarginEnd(0);
+            } else {
+                pinLps.setMarginEnd(m.pinOuterMarginPx);
+                pinLps.setMarginStart(0);
+            }
+            pin.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            pin.setLayoutParams(pinLps);
+        }
+    }
+
+    private void configureTeamUpBadges() {
+        int badgeSize = Math.max(20, Math.round((float) pxWidth * 0.072f));
+        float textSizePx = badgeSize * 0.54f;
+        int innerNear = Math.round((float) pxWidth * 0.354f - (badgeSize / 2f));
+        int innerFar = Math.round((float) pxWidth * 0.646f - (badgeSize / 2f));
+
+        for (Player pl : players) {
+            TextView badge = getTeamBadgeByPosition(pl.getPosition());
+            if (badge == null) {
+                continue;
+            }
+            String col = pl.getColor() != null ? pl.getColor().toLowerCase() : "";
+            boolean isTeamA = "blue".equals(col) || "green".equals(col);
+            String teamLetter = isTeamA ? "A" : "B";
+            int partnerFillColor;
+            switch (col) {
+                case "blue":
+                    partnerFillColor = Color.parseColor("#00A348");
+                    break;
+                case "green":
+                    partnerFillColor = Color.parseColor("#29ADFF");
+                    break;
+                case "red":
+                    partnerFillColor = Color.parseColor("#FFDE17");
+                    break;
+                case "yellow":
+                default:
+                    partnerFillColor = Color.parseColor("#EA1C24");
+                    break;
+            }
+
+            RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(badgeSize, badgeSize);
+            int leftMargin;
+            int topMargin;
+            float rotation;
+            switch (pl.getPosition()) {
+                case 1:
+                    leftMargin = innerNear;
+                    topMargin = innerNear;
+                    rotation = 135f;
+                    break;
+                case 2:
+                    leftMargin = innerFar;
+                    topMargin = innerNear;
+                    rotation = 135f;
+                    break;
+                case 3:
+                    leftMargin = innerNear;
+                    topMargin = innerFar;
+                    rotation = -45f;
+                    break;
+                case 4:
+                default:
+                    leftMargin = innerFar;
+                    topMargin = innerFar;
+                    rotation = -45f;
+                    break;
+            }
+            lp.leftMargin = leftMargin;
+            lp.topMargin = topMargin;
+            badge.setLayoutParams(lp);
+            badge.setText(teamLetter);
+            badge.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx);
+            badge.setRotation(rotation);
+            if (badge instanceof OutlinedTextView) {
+                ((OutlinedTextView) badge).setOutlineWidthPx(Math.max(2f, displayMetrics.density * 1.8f));
+            }
+            Drawable bg = AppCompatResources.getDrawable(this, R.drawable.team_badge_circle);
+            if (bg != null) {
+                Drawable mutated = bg.mutate();
+                if (mutated instanceof LayerDrawable) {
+                    Drawable fill = ((LayerDrawable) mutated).findDrawableByLayerId(R.id.badge_fill);
+                    if (fill instanceof GradientDrawable) {
+                        ((GradientDrawable) fill).setColor(partnerFillColor);
+                    }
+                } else if (mutated instanceof GradientDrawable) {
+                    ((GradientDrawable) mutated).setColor(partnerFillColor);
+                }
+                badge.setBackground(mutated);
+            }
+            badge.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private TextView getTeamBadgeByPosition(int position) {
+        switch (position) {
+            case 1:
+                return teamBadge1;
+            case 2:
+                return teamBadge2;
+            case 3:
+                return teamBadge3;
+            case 4:
+                return teamBadge4;
+            default:
+                return null;
+        }
     }
 
     void initializeAnimatorSets() {
@@ -3943,68 +4203,88 @@ public class MainActivity extends AppCompatActivity {
 
     void moveToTopLeft()
     {
+        DicePadMetrics m = (dicePadMetrics != null) ? dicePadMetrics : computeDicePadMetrics((int) pxWidth);
         ConstraintLayout.LayoutParams lps = (ConstraintLayout.LayoutParams) mainDiceImageView.getLayoutParams();
         lps.startToStart = ConstraintLayout.LayoutParams.UNSET;
-        lps.setMarginStart(-((int)displayMetrics.density));
         lps.endToEnd = R.id.tleftdicebg;
         lps.bottomToBottom = R.id.tleftdicebg;
+        lps.setMarginStart(0);
+        lps.setMarginEnd(m.diceInnerHorizontalMarginPx);
+        lps.bottomMargin = m.diceBottomMarginPx;
         mainDiceImageView.setLayoutParams(lps);
         ConstraintLayout.LayoutParams arrowLps = (ConstraintLayout.LayoutParams) hintArrow.getLayoutParams();
         arrowLps.endToStart = ConstraintLayout.LayoutParams.UNSET;
         arrowLps.startToEnd = R.id.tleftdicebg;
         arrowLps.topToTop = R.id.tleftdicebg;
         arrowLps.bottomToBottom = R.id.tleftdicebg;
+        arrowLps.setMarginStart(m.hintArrowGapPx);
+        arrowLps.setMarginEnd(0);
         hintArrow.setRotation(0);
         hintArrow.setLayoutParams(arrowLps);
     }
 
     void moveToTopRight()
     {
+        DicePadMetrics m = (dicePadMetrics != null) ? dicePadMetrics : computeDicePadMetrics((int) pxWidth);
         ConstraintLayout.LayoutParams lps = (ConstraintLayout.LayoutParams) mainDiceImageView.getLayoutParams();
         lps.startToStart = R.id.trightdicebg;
-        lps.setMarginStart(-((int)(2*displayMetrics.density)));
         lps.endToEnd = ConstraintLayout.LayoutParams.UNSET;
         lps.bottomToBottom = R.id.trightdicebg;
+        lps.setMarginStart(m.diceInnerHorizontalMarginPx);
+        lps.setMarginEnd(0);
+        lps.bottomMargin = m.diceBottomMarginPx;
         mainDiceImageView.setLayoutParams(lps);
         ConstraintLayout.LayoutParams arrowLps = (ConstraintLayout.LayoutParams) hintArrow.getLayoutParams();
         arrowLps.startToEnd = ConstraintLayout.LayoutParams.UNSET;
         arrowLps.endToStart = R.id.trightdicebg;
         arrowLps.topToTop = R.id.trightdicebg;
         arrowLps.bottomToBottom = R.id.trightdicebg;
+        arrowLps.setMarginStart(0);
+        arrowLps.setMarginEnd(m.hintArrowGapPx);
         hintArrow.setRotation(180);
         hintArrow.setLayoutParams(arrowLps);
     }
 
     void moveToBottomRight()
     {
+        DicePadMetrics m = (dicePadMetrics != null) ? dicePadMetrics : computeDicePadMetrics((int) pxWidth);
         ConstraintLayout.LayoutParams lps = (ConstraintLayout.LayoutParams) mainDiceImageView.getLayoutParams();
         lps.startToStart = R.id.brightdicebg;
-        lps.setMarginStart(-((int)(2*displayMetrics.density)));
         lps.endToEnd = ConstraintLayout.LayoutParams.UNSET;
         lps.bottomToBottom = R.id.brightdicebg;
+        lps.setMarginStart(m.diceInnerHorizontalMarginPx);
+        lps.setMarginEnd(0);
+        lps.bottomMargin = m.diceBottomMarginPx;
         mainDiceImageView.setLayoutParams(lps);
         ConstraintLayout.LayoutParams arrowLps = (ConstraintLayout.LayoutParams) hintArrow.getLayoutParams();
         arrowLps.startToEnd = ConstraintLayout.LayoutParams.UNSET;
         arrowLps.endToStart = R.id.brightdicebg;
         arrowLps.topToTop = R.id.brightdicebg;
         arrowLps.bottomToBottom = R.id.brightdicebg;
+        arrowLps.setMarginStart(0);
+        arrowLps.setMarginEnd(m.hintArrowGapPx);
         hintArrow.setRotation(180);
         hintArrow.setLayoutParams(arrowLps);
     }
 
     void moveToBottomLeft()
     {
+        DicePadMetrics m = (dicePadMetrics != null) ? dicePadMetrics : computeDicePadMetrics((int) pxWidth);
         ConstraintLayout.LayoutParams lps = (ConstraintLayout.LayoutParams) mainDiceImageView.getLayoutParams();
         lps.startToStart = ConstraintLayout.LayoutParams.UNSET;
-        lps.setMarginStart(-((int)displayMetrics.density));
         lps.endToEnd = R.id.bleftdicebg;
         lps.bottomToBottom = R.id.bleftdicebg;
+        lps.setMarginStart(0);
+        lps.setMarginEnd(m.diceInnerHorizontalMarginPx);
+        lps.bottomMargin = m.diceBottomMarginPx;
         mainDiceImageView.setLayoutParams(lps);
         ConstraintLayout.LayoutParams arrowLps = (ConstraintLayout.LayoutParams) hintArrow.getLayoutParams();
         arrowLps.endToStart = ConstraintLayout.LayoutParams.UNSET;
         arrowLps.startToEnd = R.id.bleftdicebg;
         arrowLps.topToTop = R.id.bleftdicebg;
         arrowLps.bottomToBottom = R.id.bleftdicebg;
+        arrowLps.setMarginStart(m.hintArrowGapPx);
+        arrowLps.setMarginEnd(0);
         hintArrow.setRotation(0);
         hintArrow.setLayoutParams(arrowLps);
     }

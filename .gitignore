@@ -25,4 +25,7 @@ debug.keystore.base64
 .externalNativeBuild
 .cxx
 local.properties
-
+public/
+public/assets/aistudio/
+.aistudio/
+*.mp4
