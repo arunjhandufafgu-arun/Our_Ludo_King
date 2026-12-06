@@ -70,7 +70,8 @@ public class MainActivity extends AppCompatActivity {
     double dpWidth;
     double pxWidth;
     double pxHeight;
-    ImageView ludoBoard,redHomeBlink,red1activecircle,red2activecircle,red3activecircle,red4activecircle;
+    ImageView ludoBoard,red1activecircle,red2activecircle,red3activecircle,red4activecircle;
+    YardBlinkOverlayView redHomeBlink;
     View step1,step2,step3,step4,step5,step6;
     ConstraintLayout completeBackground,redpiece1,redpiece2,redpiece3,redpiece4,greenpiece1,greenpiece2,greenpiece3,greenpiece4,bluepiece1,bluepiece2,bluepiece3,bluepiece4,yellowpiece1,yellowpiece2,yellowpiece3,yellowpiece4;
 
@@ -240,6 +241,7 @@ public class MainActivity extends AppCompatActivity {
             this.isBotPiece = isBotPiece;
             this.piece.setTranslationX(defX);
             this.piece.setTranslationY(defY);
+            ViewCompat.setElevation(this.piece, 1f);
             this.readyToPick.setVisibility(View.INVISIBLE);
             this.piece.setVisibility(View.VISIBLE);
             this.endPosition = startPosition!=0?startPosition-2:50;
@@ -1061,6 +1063,86 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
+    public static final class TokenStackSlot {
+        public final float scale;
+        public final float offsetXPx;
+        public final float offsetYPx;
+
+        public TokenStackSlot(float scale, float offsetXPx, float offsetYPx) {
+            this.scale = scale;
+            this.offsetXPx = offsetXPx;
+            this.offsetYPx = offsetYPx;
+        }
+    }
+
+    public static TokenStackSlot computeTokenStackLayout(
+            int count,
+            int index,
+            boolean horizontal,
+            float blockSizePx,
+            float basePivotOffsetYPx
+    ) {
+        if (count <= 1) {
+            return new TokenStackSlot(1.0f, 0f, 0f);
+        }
+        float scale;
+        if (count == 2) {
+            scale = 0.78f;
+        } else if (count == 3) {
+            scale = 0.68f;
+        } else if (count == 4) {
+            scale = 0.60f;
+        } else {
+            scale = Math.max(0.46f, 0.60f - 0.04f * (count - 4));
+        }
+
+        float centerIndex = (count - 1) * 0.5f;
+        float maxSpan = blockSizePx * 0.54f;
+        float step = Math.min(blockSizePx * 0.28f, maxSpan / Math.max(1, count - 1));
+        float fanOffset = (index - centerIndex) * step;
+        float pivotShiftY = basePivotOffsetYPx * (1.0f - scale);
+
+        if (horizontal) {
+            return new TokenStackSlot(scale, fanOffset, pivotShiftY);
+        } else {
+            return new TokenStackSlot(scale, fanOffset * 0.85f, pivotShiftY + fanOffset * 0.35f);
+        }
+    }
+
+    private float getBasePivotOffsetYPx() {
+        // Token container is 46dp tall (pivotY = 23dp); normal token base ring center is at 28.5dp (+5.5dp below pivot)
+        return (normalPiece ? 5.5f : -6.0f) * displayMetrics.density;
+    }
+
+    private void applyStackedTokenLayout(List<Piece> pairs, int targetBox, boolean horizontal) {
+        int n = pairs.size();
+        if (n == 0 || targetBox < 0 || targetBox >= x.length) {
+            return;
+        }
+        float xt = x[targetBox] + pushXForPieces;
+        float yt = y[targetBox] - pushYForPieces;
+        if (n == 1) {
+            Piece p = pairs.get(0);
+            p.piece.setScaleX(1.0f);
+            p.piece.setScaleY(1.0f);
+            p.piece.setTranslationX(xt);
+            p.piece.setTranslationY(yt);
+            return;
+        }
+        float baseElevation = ViewCompat.getElevation(pairs.get(0).piece);
+        float pivotOffsetY = getBasePivotOffsetYPx();
+        for (int i = 0; i < n; i++) {
+            Piece p = pairs.get(i);
+            TokenStackSlot slot = computeTokenStackLayout(n, i, horizontal, blockSize, pivotOffsetY);
+            ConstraintLayout piece = p.piece;
+            ViewCompat.setElevation(piece, baseElevation + (i * 0.25f));
+            piece.setScaleX(slot.scale);
+            piece.setScaleY(slot.scale);
+            piece.setTranslationX(xt + slot.offsetXPx);
+            piece.setTranslationY(yt + slot.offsetYPx);
+        }
+    }
+
     void checkPantaAdjustments(String color, int targetBox) {
         if (targetBox < 0 || targetBox >= x.length) {
             return;
@@ -1077,41 +1159,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (isWon && !pairs.isEmpty()) {
-            int n = pairs.size();
-            if (horizontal) {
-                float extra = 4 * displayMetrics.density;
-                float xt = x[targetBox] + pushXForPieces, yt = y[targetBox];
-                float scale = 100f / ((n) * 30 + 75);
-                for (int i = 0; i < n; i++) {
-                    Piece p = pairs.get(i);
-                    ConstraintLayout piece = p.piece;
-                    piece.setScaleX(scale);
-                    piece.setScaleY(scale);
-                    piece.setTranslationX(xt - ((blockSize - (pieceWidth * scale)) / 2) + ((pieceWidth * scale * 0.30f) * i) - (extra * scale * (n / 2)));
-                    if (normalPiece) {
-                        piece.setTranslationY(yt - pieceHeight / 2);
-                    } else {
-                        piece.setTranslationY(yt - (pieceHeight / 2) / 2);
-                    }
-                }
-            } else {
-                float elevation = ViewCompat.getElevation(pairs.get(0).piece);
-                float xt = x[targetBox] + pushXForPieces, yt = y[targetBox] - pushYForPieces;
-                float scale = 100f / ((n) * 30 + 75);
-                for (int i = 0; i < n; i++) {
-                    Piece p = pairs.get(i);
-                    ConstraintLayout piece = p.piece;
-                    ViewCompat.setElevation(piece, elevation++);
-                    piece.setScaleX(scale);
-                    piece.setScaleY(scale);
-                    piece.setTranslationX(xt);
-                    if (normalPiece) {
-                        piece.setTranslationY(yt - ((blockSize - (pieceWidth * scale)) / 2) + ((pieceWidth * scale * 0.30f) * i));
-                    } else {
-                        piece.setTranslationY((yt - ((blockSize - (pieceWidth * scale)) / 2) + ((pieceWidth * scale * 0.30f) * i)) - (pieceWidth * scale * 0.30f));
-                    }
-                }
-            }
+            applyStackedTokenLayout(pairs, targetBox, horizontal);
         }
     }
 
@@ -1153,49 +1201,7 @@ public class MainActivity extends AppCompatActivity {
                 xi++;
             }
         }
-        int n = pairs.size();
-        if (n > 1) {
-            if (horizontal) {
-                float extra = 4 * displayMetrics.density;
-                float xt = x[targetBox] + pushXForPieces, yt = y[targetBox];
-                float scale = 100f / ((n) * 30 + 75);
-                for (int i = 0; i < n; i++) {
-                    Piece p = pairs.get(i);
-                    ConstraintLayout piece = p.piece;
-                    piece.setScaleX(scale);
-                    piece.setScaleY(scale);
-                    piece.setTranslationX(xt - ((blockSize - (pieceWidth * scale)) / 2) + ((pieceWidth * scale * 0.30f) * i) - (extra * scale * (n / 2)));
-                    if (normalPiece) {
-                        piece.setTranslationY(yt - pieceHeight / 2);
-                    } else {
-                        piece.setTranslationY(yt - (pieceHeight / 2) / 2);
-                    }
-                }
-            } else {
-                float elevation = ViewCompat.getElevation(pairs.get(0).piece);
-                float xt = x[targetBox] + pushXForPieces, yt = y[targetBox] - pushYForPieces;
-                float scale = 100f / ((n) * 30 + 75);
-                for (int i = 0; i < n; i++) {
-                    Piece p = pairs.get(i);
-                    ConstraintLayout piece = p.piece;
-                    ViewCompat.setElevation(piece, elevation++);
-                    piece.setScaleX(scale);
-                    piece.setScaleY(scale);
-                    piece.setTranslationX(xt);
-                    if (normalPiece) {
-                        piece.setTranslationY(yt - ((blockSize - (pieceWidth * scale)) / 2) + ((pieceWidth * scale * 0.30f) * i));
-                    } else {
-                        piece.setTranslationY((yt - ((blockSize - (pieceWidth * scale)) / 2) + ((pieceWidth * scale * 0.30f) * i)) - (pieceWidth * scale * 0.30f));
-                    }
-                }
-            }
-        } else if (n == 1) {
-            Piece p = pairs.get(0);
-            p.piece.setScaleX(1.0f);
-            p.piece.setScaleY(1.0f);
-            p.piece.setTranslationX(x[targetBox] + pushXForPieces);
-            p.piece.setTranslationY(y[targetBox] - pushYForPieces);
-        }
+        applyStackedTokenLayout(pairs, targetBox, horizontal);
     }
 
     public static boolean shouldCaptureToken(
@@ -2659,8 +2665,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         void setActive() {
-            RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(((int)(pxWidth*0.4)),((int)(pxWidth*0.4)));
-            redHomeBlink.setLayoutParams(lp);
+            int yardSize = Math.round((float) pxWidth * 0.4f);
+            RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(yardSize, yardSize);
             if(position == 1)
             {    lp.addRule(RelativeLayout.ALIGN_TOP,R.id.imageView); lp.addRule(RelativeLayout.ALIGN_LEFT,R.id.imageView); }
             else if(position == 2)
@@ -2756,14 +2762,13 @@ public class MainActivity extends AppCompatActivity {
 
         float total = onePercentWidth * 40;
         float homeCircleWidth = (float) ((total * 0.64) * 0.25);
-        float pieceBlockSize = (float) (pxWidth * 0.065);
         pieceWidth = 32 * displayMetrics.density;
         pieceHeight = 34 * displayMetrics.density;
         float circleCenterY = (normalPiece ? 28.5f : 17.0f) * displayMetrics.density;
         float trackLiftY = circleCenterY - (blockSize / 2f);
         float homeLiftY = circleCenterY - (homeCircleWidth / 2f);
         float pushx = (homeCircleWidth - pieceWidth) / 2f;
-        pushXForPieces = (pieceBlockSize - pieceWidth) / 2f;
+        pushXForPieces = (blockSize - pieceWidth) / 2f;
         pushYForPieces = trackLiftY;
         float base = (float) pxWidth - total;
 
@@ -3011,6 +3016,7 @@ public class MainActivity extends AppCompatActivity {
                     player4color = "yellow";
             }
         }
+        syncActiveBoardNameVisibility();
         if (gametype == 2) {
             configureTeamUpBadges();
         }
@@ -3941,6 +3947,13 @@ public class MainActivity extends AppCompatActivity {
             boardContainer.getLayoutParams().height = (int) pxWidth;
             boardContainer.requestLayout();
         }
+        View boardOuterBorder = findViewById(R.id.boardOuterBorder);
+        if (boardOuterBorder != null && boardOuterBorder.getLayoutParams() != null) {
+            int borderPadPx = Math.max(3, Math.round(displayMetrics.density * 2.0f));
+            boardOuterBorder.getLayoutParams().width = (int) pxWidth + (borderPadPx * 2);
+            boardOuterBorder.getLayoutParams().height = (int) pxWidth + (borderPadPx * 2);
+            boardOuterBorder.requestLayout();
+        }
         RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(((int)(pxWidth)),((int)(pxWidth)));
         ludoBoard.setLayoutParams(layoutParams);
 
@@ -4013,10 +4026,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void syncActiveBoardNameVisibility() {
+        playername1.setVisibility(View.INVISIBLE);
+        playername2.setVisibility(View.INVISIBLE);
+        playername3.setVisibility(View.INVISIBLE);
+        playername4.setVisibility(View.INVISIBLE);
+        if (players == null) {
+            return;
+        }
+        for (Player pl : players) {
+            TextView tv = getPlayerNameByPosition(pl.getPosition());
+            if (tv != null) {
+                tv.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
     private void configureTeamUpBadges() {
-        int badgeSize = Math.max(20, Math.round((float) pxWidth * 0.072f));
-        int innerNear = Math.round((float) pxWidth * 0.362f - (badgeSize / 2f));
-        int innerFar = Math.round((float) pxWidth * 0.638f - (badgeSize / 2f));
+        int badgeSize = Math.max(24, Math.round((float) pxWidth * 0.080f));
+        int innerNear = Math.round((float) pxWidth * 0.360f - (badgeSize / 2f));
+        int innerFar = Math.round((float) pxWidth * 0.640f - (badgeSize / 2f));
 
         for (Player pl : players) {
             TeamBadgeView badge = getTeamBadgeByPosition(pl.getPosition());
@@ -4027,19 +4056,24 @@ public class MainActivity extends AppCompatActivity {
             boolean isTeamA = "blue".equals(col) || "green".equals(col);
             String teamLetter = isTeamA ? "A" : "B";
             int partnerFillColor;
+            int partnerOutlineColor;
             switch (col) {
                 case "blue":
-                    partnerFillColor = Color.parseColor("#00A348");
+                    partnerFillColor = LudoBoardView.COLOR_GREEN;
+                    partnerOutlineColor = Color.parseColor("#003B18");
                     break;
                 case "green":
-                    partnerFillColor = Color.parseColor("#29ADFF");
+                    partnerFillColor = LudoBoardView.COLOR_BLUE;
+                    partnerOutlineColor = Color.parseColor("#06406B");
                     break;
                 case "red":
-                    partnerFillColor = Color.parseColor("#FFDE17");
+                    partnerFillColor = LudoBoardView.COLOR_YELLOW;
+                    partnerOutlineColor = Color.parseColor("#6E4E00");
                     break;
                 case "yellow":
                 default:
-                    partnerFillColor = Color.parseColor("#EA1C24");
+                    partnerFillColor = LudoBoardView.COLOR_RED;
+                    partnerOutlineColor = Color.parseColor("#66070B");
                     break;
             }
 
@@ -4073,7 +4107,7 @@ public class MainActivity extends AppCompatActivity {
             lp.leftMargin = leftMargin;
             lp.topMargin = topMargin;
             badge.setLayoutParams(lp);
-            badge.configure(teamLetter, partnerFillColor, rotation);
+            badge.configure(teamLetter, partnerFillColor, partnerOutlineColor, rotation);
             badge.setVisibility(View.VISIBLE);
         }
     }

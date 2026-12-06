@@ -718,4 +718,56 @@ public class DiceLogicTest {
         assertTrue("Locked winner must ALWAYS finish all 4 tokens and win 1st place", lockedWon);
         assertEquals(3, oppCompleted);
     }
+
+    @Test
+    public void tokenStackLayout_isSymmetricallyCenteredPivotCompensatedAndBoundedInCell() {
+        float blockSize = 46f;
+        float pivotOffsetY = 11f;
+
+        // Single token stays full scale with zero offset
+        MainActivity.TokenStackSlot single = MainActivity.computeTokenStackLayout(1, 0, true, blockSize, pivotOffsetY);
+        assertEquals(1.0f, single.scale, 0.001f);
+        assertEquals(0f, single.offsetXPx, 0.001f);
+        assertEquals(0f, single.offsetYPx, 0.001f);
+
+        // 2, 3, and 4 stacked tokens fan symmetrically around cell center with bounded spread and exact pivot-Y compensation
+        for (int n = 2; n <= 4; n++) {
+            float sumX = 0f;
+            for (int i = 0; i < n; i++) {
+                MainActivity.TokenStackSlot hSlot = MainActivity.computeTokenStackLayout(n, i, true, blockSize, pivotOffsetY);
+                sumX += hSlot.offsetXPx;
+                assertTrue("Stacked scale must stay crisp and readable", hSlot.scale >= 0.60f && hSlot.scale < 1.0f);
+                assertTrue("Horizontal fan must remain cleanly inside cell bounds", Math.abs(hSlot.offsetXPx) <= blockSize * 0.30f);
+                assertEquals("Pivot-Y compensation must keep scaled base ring centered vertically",
+                        pivotOffsetY * (1.0f - hSlot.scale), hSlot.offsetYPx, 0.01f);
+            }
+            assertEquals("Horizontal fan must be perfectly symmetric around cell center", 0f, sumX, 0.01f);
+        }
+
+        // Vertical square stacking also stays symmetric around cell center
+        float vSumX = 0f;
+        for (int i = 0; i < 3; i++) {
+            MainActivity.TokenStackSlot vSlot = MainActivity.computeTokenStackLayout(3, i, false, blockSize, pivotOffsetY);
+            vSumX += vSlot.offsetXPx;
+        }
+        assertEquals(0f, vSumX, 0.01f);
+    }
+
+    @Test
+    public void vectorBoardAndTeamBadgeZOrder_keepBadgesAboveBlinkAndBelowTokens() throws Exception {
+        java.nio.file.Path layoutPath = java.nio.file.Paths.get("src/main/res/layout/activity_main.xml");
+        String xml = new String(java.nio.file.Files.readAllBytes(layoutPath), java.nio.charset.StandardCharsets.UTF_8);
+
+        assertTrue("Board must use pure native-resolution LudoBoardView", xml.contains("<com.vinaykpro.ludoking.LudoBoardView"));
+
+        int blinkPos = xml.indexOf("android:id=\"@+id/imageView3\"");
+        int badge1Pos = xml.indexOf("android:id=\"@+id/teamBadge1\"");
+        int badge4Pos = xml.indexOf("android:id=\"@+id/teamBadge4\"");
+        int firstTokenPos = xml.indexOf("android:id=\"@+id/redpiece1\"");
+
+        assertTrue("YardBlinkOverlayView must exist", blinkPos > 0);
+        assertTrue("TeamBadgeView 1..4 must be declared after YardBlinkOverlayView", badge1Pos > blinkPos && badge4Pos > badge1Pos);
+        assertTrue("TeamBadgeView 1..4 must be declared before all 16 tokens so tokens always render above badges", badge4Pos < firstTokenPos);
+    }
 }
+

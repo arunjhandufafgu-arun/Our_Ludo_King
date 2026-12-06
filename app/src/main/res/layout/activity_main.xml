@@ -10,6 +10,16 @@
     android:clipToPadding="false"
     tools:context=".MainActivity">
 
+    <View
+        android:id="@+id/boardOuterBorder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/board_outer_border"
+        app:layout_constraintBottom_toBottomOf="@+id/relativeLayout"
+        app:layout_constraintEnd_toEndOf="@+id/relativeLayout"
+        app:layout_constraintStart_toStartOf="@+id/relativeLayout"
+        app:layout_constraintTop_toTopOf="@+id/relativeLayout" />
+
     <RelativeLayout
         android:id="@+id/relativeLayout"
         android:layout_width="wrap_content"
@@ -21,13 +31,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
+        <com.vinaykpro.ludoking.LudoBoardView
             android:id="@+id/imageView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:rotation="180"
-            android:scaleType="fitXY"
-            app:srcCompat="@drawable/ludofinalboard3" />
+            android:rotation="180" />
 
         <ImageView
             android:id="@+id/p1exitbox"
@@ -79,15 +87,37 @@
             android:visibility="gone"
             app:srcCompat="@drawable/yellowexitbox" />
 
-        <ImageView
+        <com.vinaykpro.ludoking.YardBlinkOverlayView
             android:id="@+id/imageView3"
             android:layout_width="150dp"
             android:layout_height="150dp"
             android:layout_alignParentEnd="true"
             android:layout_alignParentBottom="true"
-            android:scaleType="fitXY"
-            android:visibility="invisible"
-            app:srcCompat="@drawable/box" />
+            android:visibility="invisible" />
+
+        <com.vinaykpro.ludoking.TeamBadgeView
+            android:id="@+id/teamBadge1"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:visibility="gone" />
+
+        <com.vinaykpro.ludoking.TeamBadgeView
+            android:id="@+id/teamBadge2"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:visibility="gone" />
+
+        <com.vinaykpro.ludoking.TeamBadgeView
+            android:id="@+id/teamBadge3"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:visibility="gone" />
+
+        <com.vinaykpro.ludoking.TeamBadgeView
+            android:id="@+id/teamBadge4"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:visibility="gone" />
 
         <View
             android:id="@+id/step1"
@@ -836,34 +866,6 @@
                 app:srcCompat="@drawable/yellowpiece" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <com.vinaykpro.ludoking.TeamBadgeView
-            android:id="@+id/teamBadge1"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:elevation="1dp"
-            android:visibility="gone" />
-
-        <com.vinaykpro.ludoking.TeamBadgeView
-            android:id="@+id/teamBadge2"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:elevation="1dp"
-            android:visibility="gone" />
-
-        <com.vinaykpro.ludoking.TeamBadgeView
-            android:id="@+id/teamBadge3"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:elevation="1dp"
-            android:visibility="gone" />
-
-        <com.vinaykpro.ludoking.TeamBadgeView
-            android:id="@+id/teamBadge4"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:elevation="1dp"
-            android:visibility="gone" />
 
     </RelativeLayout>
 

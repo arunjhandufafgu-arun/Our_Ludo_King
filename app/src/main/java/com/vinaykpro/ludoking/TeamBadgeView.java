@@ -3,10 +3,8 @@ package com.vinaykpro.ludoking;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Rect;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
@@ -16,24 +14,23 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
 /**
- * Pure anti-aliased vector canvas renderer for Ludo King Team Up circular corner badges ('A' / 'B').
- * Draws crisp outer dark ring, bright white border, subtle inner separator, glossy partner-colored
- * disc, and mathematically centered diagonally rotated outlined letter with zero text drift.
+ * Pure anti-aliased vector canvas renderer for authentic Ludo King Team Up circular corner badges
+ * ('A' / 'B'): crisp dark outer hairline rim, pure white border ring, rich flat partner-colored
+ * disc matching the exact board palette, and bold dark-outlined white letter centered & rotated.
  */
 public class TeamBadgeView extends View {
-    private final Paint outerDarkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint outerRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint whiteRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint innerSeparatorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint discFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint glossPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint discEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint letterStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint letterFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect textBounds = new Rect();
 
     private String teamLetter = "A";
-    private int discColor = Color.parseColor("#00A348");
+    private int discColor = LudoBoardView.COLOR_GREEN;
+    private int letterOutlineColor = Color.parseColor("#003B18");
     private float angleDegrees = 0f;
-    private int lastMeasuredSize = -1;
 
     public TeamBadgeView(@NonNull Context context) {
         super(context);
@@ -51,19 +48,17 @@ public class TeamBadgeView extends View {
     }
 
     private void init(Context context) {
-        outerDarkPaint.setStyle(Paint.Style.FILL);
-        outerDarkPaint.setColor(Color.parseColor("#B0000000"));
+        outerRimPaint.setStyle(Paint.Style.FILL);
+        outerRimPaint.setColor(Color.parseColor("#CC141414"));
 
         whiteRingPaint.setStyle(Paint.Style.FILL);
         whiteRingPaint.setColor(Color.WHITE);
 
-        innerSeparatorPaint.setStyle(Paint.Style.FILL);
-        innerSeparatorPaint.setColor(Color.parseColor("#66000000"));
-
         discFillPaint.setStyle(Paint.Style.FILL);
         discFillPaint.setColor(discColor);
 
-        glossPaint.setStyle(Paint.Style.FILL);
+        discEdgePaint.setStyle(Paint.Style.STROKE);
+        discEdgePaint.setColor(Color.parseColor("#26000000"));
 
         Typeface tf = null;
         try {
@@ -77,7 +72,7 @@ public class TeamBadgeView extends View {
         letterStrokePaint.setStyle(Paint.Style.STROKE);
         letterStrokePaint.setStrokeJoin(Paint.Join.ROUND);
         letterStrokePaint.setStrokeCap(Paint.Cap.ROUND);
-        letterStrokePaint.setColor(Color.BLACK);
+        letterStrokePaint.setColor(letterOutlineColor);
         letterStrokePaint.setTypeface(tf);
         letterStrokePaint.setTextAlign(Paint.Align.LEFT);
 
@@ -87,12 +82,13 @@ public class TeamBadgeView extends View {
         letterFillPaint.setTextAlign(Paint.Align.LEFT);
     }
 
-    public void configure(String letter, int fillColor, float angleDegrees) {
+    public void configure(String letter, int fillColor, int outlineColor, float angleDegrees) {
         this.teamLetter = (letter != null && !letter.isEmpty()) ? letter : "A";
         this.discColor = fillColor;
+        this.letterOutlineColor = outlineColor;
         this.angleDegrees = angleDegrees;
         discFillPaint.setColor(fillColor);
-        lastMeasuredSize = -1;
+        letterStrokePaint.setColor(outlineColor);
         invalidate();
     }
 
@@ -108,36 +104,23 @@ public class TeamBadgeView extends View {
 
         float cx = w * 0.5f;
         float cy = h * 0.5f;
-        float outerRadius = size * 0.49f;
-        float whiteRadius = size * 0.46f;
-        float innerSepRadius = size * 0.385f;
-        float discRadius = size * 0.365f;
+        float outerRadius = size * 0.495f;
+        float whiteRadius = size * 0.468f;
+        float discRadius = size * 0.398f;
 
-        if (lastMeasuredSize != size) {
-            lastMeasuredSize = size;
-            glossPaint.setShader(new LinearGradient(
-                    cx, cy - discRadius,
-                    cx, cy + discRadius * 0.45f,
-                    Color.argb(64, 255, 255, 255),
-                    Color.argb(0, 255, 255, 255),
-                    Shader.TileMode.CLAMP
-            ));
-        }
-
-        // 1. Crisp outer dark border ring
-        canvas.drawCircle(cx, cy, outerRadius, outerDarkPaint);
-        // 2. Pure white ring
+        // 1. Crisp dark hairline outer rim separating cleanly from both yard and white inner box
+        canvas.drawCircle(cx, cy, outerRadius, outerRimPaint);
+        // 2. Clean bright pure white ring
         canvas.drawCircle(cx, cy, whiteRadius, whiteRingPaint);
-        // 3. Crisp hairline dark ring framing the colored disc
-        canvas.drawCircle(cx, cy, innerSepRadius, innerSeparatorPaint);
-        // 4. Partner-colored disc + subtle gloss highlight
+        // 3. Vibrant solid flat partner-colored disc + crisp hairline inner edge
         canvas.drawCircle(cx, cy, discRadius, discFillPaint);
-        canvas.drawCircle(cx, cy, discRadius, glossPaint);
+        discEdgePaint.setStrokeWidth(Math.max(1.0f, size * 0.018f));
+        canvas.drawCircle(cx, cy, discRadius - discEdgePaint.getStrokeWidth() * 0.5f, discEdgePaint);
 
-        // 5. Mathematically centered & rotated bold outlined team letter ('A' or 'B')
-        float textSize = size * 0.50f;
+        // 4. Crisp, bold, dark-outlined pure white letter optically centered & rotated
+        float textSize = size * 0.58f;
         letterStrokePaint.setTextSize(textSize);
-        letterStrokePaint.setStrokeWidth(Math.max(2.2f, size * 0.085f));
+        letterStrokePaint.setStrokeWidth(Math.max(2.2f, size * 0.084f));
         letterFillPaint.setTextSize(textSize);
         letterFillPaint.getTextBounds(teamLetter, 0, teamLetter.length(), textBounds);
 
