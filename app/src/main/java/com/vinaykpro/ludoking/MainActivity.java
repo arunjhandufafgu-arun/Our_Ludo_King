@@ -24,8 +24,6 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Bundle;
@@ -79,7 +77,7 @@ public class MainActivity extends AppCompatActivity {
     float onePercentWidth,onePercentHeight;
 
     TextView playername1,playername2,playername3,playername4;
-    TextView teamBadge1,teamBadge2,teamBadge3,teamBadge4;
+    TeamBadgeView teamBadge1,teamBadge2,teamBadge3,teamBadge4;
     DicePadMetrics dicePadMetrics;
 
     EditText editText;
@@ -1613,14 +1611,14 @@ public class MainActivity extends AppCompatActivity {
         int padHeight = Math.round(padWidth * (104f / 192f));
         int insetX = Math.round(safeBoard * 0.0784f);
         int gapY = Math.round(safeBoard * 0.0275f);
-        int diceWidth = Math.round(padHeight * 1.12f);
+        int diceWidth = Math.round(padHeight * 1.09f);
         int diceHeight = Math.round(diceWidth * (120f / 104f));
-        int diceBottomMargin = Math.round(0.510f * padHeight - 0.300f * diceHeight);
+        int diceBottomMargin = Math.round(0.505f * padHeight - 0.292f * diceHeight);
         int diceInnerMargin = Math.round(0.310f * padWidth - 0.500f * diceWidth);
-        int pinWidth = Math.round(padHeight * 0.54f);
-        int pinHeight = Math.round(padHeight * 0.68f);
+        int pinWidth = Math.round(padHeight * 0.48f);
+        int pinHeight = Math.round(padHeight * 0.64f);
         int pinOuterMargin = Math.max(0, Math.round(0.215f * padWidth - (pinWidth / 2f)));
-        int hintSize = Math.round(padHeight * 0.62f);
+        int hintSize = Math.round(padHeight * 0.60f);
         int hintGap = Math.round(padHeight * 0.09f);
         int hintTravel = Math.max(4, Math.round(padHeight * 0.14f));
         return new DicePadMetrics(
@@ -2778,6 +2776,17 @@ public class MainActivity extends AppCompatActivity {
         crownIndex3.getLayoutParams().height = (int) total;
         crownIndex4.getLayoutParams().height = (int) total;
 
+        int stripHeight = Math.max(16, Math.round(total * 0.18f));
+        float nameTextPx = stripHeight * 0.60f;
+        int horizPadPx = Math.max(4, Math.round(stripHeight * 0.18f));
+        int vertStripPadPx = Math.max(1, Math.round((stripHeight - nameTextPx) * 0.42f));
+
+        TextView[] boardNames = {playername1, playername2, playername3, playername4};
+        for (TextView tv : boardNames) {
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, nameTextPx);
+            tv.setIncludeFontPadding(false);
+        }
+
         playername1.getLayoutParams().width = (int) total;
         playername2.getLayoutParams().width = (int) total;
         playername3.getLayoutParams().width = (int) total;
@@ -2793,28 +2802,47 @@ public class MainActivity extends AppCompatActivity {
         p4exitbox.getLayoutParams().width = (int) (total * 0.985);
 
         if(gametype!=4) {
-            int stripPadPx = Math.max(2, Math.round(displayMetrics.density * 3f));
-
-            playername1.getLayoutParams().width = (int) (total);
-            playername1.getLayoutParams().height = (int) (total);
+            playername1.getLayoutParams().width = (int) total;
+            playername1.getLayoutParams().height = (int) total;
             playername1.setRotation(-90);
             playername1.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             playername1.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-            playername1.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
+            playername1.setPadding(horizPadPx, vertStripPadPx, horizPadPx, 0);
             ((ConstraintLayout.LayoutParams)playername1.getLayoutParams()).topMargin = 0;
 
+            playername2.getLayoutParams().width = (int) total;
+            playername2.getLayoutParams().height = stripHeight;
             playername2.setRotation(180);
-            playername2.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
+            playername2.setGravity(Gravity.CENTER);
+            playername2.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            playername2.setPadding(horizPadPx, 0, horizPadPx, 0);
             ((ConstraintLayout.LayoutParams)playername2.getLayoutParams()).topMargin = 0;
 
-            playername3.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
+            playername3.getLayoutParams().width = (int) total;
+            playername3.getLayoutParams().height = stripHeight;
+            playername3.setRotation(0);
+            playername3.setGravity(Gravity.CENTER);
+            playername3.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            playername3.setPadding(horizPadPx, 0, horizPadPx, 0);
+            ((ConstraintLayout.LayoutParams)playername3.getLayoutParams()).bottomMargin = 0;
 
-            playername4.getLayoutParams().width = (int) (total);
-            playername4.getLayoutParams().height = (int) (total);
+            playername4.getLayoutParams().width = (int) total;
+            playername4.getLayoutParams().height = (int) total;
             playername4.setRotation(-90);
             playername4.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             playername4.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-            playername4.setPadding(stripPadPx, stripPadPx, stripPadPx, stripPadPx);
+            playername4.setPadding(horizPadPx, 0, horizPadPx, vertStripPadPx);
+            ((ConstraintLayout.LayoutParams)playername4.getLayoutParams()).bottomMargin = 0;
+        } else {
+            for (TextView tv : boardNames) {
+                tv.getLayoutParams().height = stripHeight;
+                tv.setGravity(Gravity.CENTER);
+                tv.setPadding(horizPadPx, 0, horizPadPx, 0);
+            }
+            ((ConstraintLayout.LayoutParams)playername1.getLayoutParams()).topMargin = 0;
+            ((ConstraintLayout.LayoutParams)playername2.getLayoutParams()).topMargin = 0;
+            ((ConstraintLayout.LayoutParams)playername3.getLayoutParams()).bottomMargin = 0;
+            ((ConstraintLayout.LayoutParams)playername4.getLayoutParams()).bottomMargin = 0;
         }
 
 
@@ -3485,6 +3513,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 p1exitbox.setImageDrawable(getExitBoxByColor(player1color));
                 p1exitbox.setVisibility(View.VISIBLE);
+                if (teamBadge3 != null) { teamBadge3.setVisibility(GONE); }
                 break;
             case 2:
                 rmp2bg.setAlpha(0.5f);
@@ -3506,6 +3535,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 p2exitbox.setImageDrawable(getExitBoxByColor(player2color));
                 p2exitbox.setVisibility(View.VISIBLE);
+                if (teamBadge1 != null) { teamBadge1.setVisibility(GONE); }
                 break;
             case 3:
                 rmp3bg.setAlpha(0.5f);
@@ -3525,6 +3555,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 p3exitbox.setImageDrawable(getExitBoxByColor(player3color));
                 p3exitbox.setVisibility(View.VISIBLE);
+                if (teamBadge2 != null) { teamBadge2.setVisibility(GONE); }
                 break;
             case 4:
                 rmp4bg.setAlpha(0.5f);
@@ -3542,6 +3573,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 p4exitbox.setImageDrawable(getExitBoxByColor(player4color));
                 p4exitbox.setVisibility(View.VISIBLE);
+                if (teamBadge4 != null) { teamBadge4.setVisibility(GONE); }
                 break;
         }
 
@@ -3983,12 +4015,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void configureTeamUpBadges() {
         int badgeSize = Math.max(20, Math.round((float) pxWidth * 0.072f));
-        float textSizePx = badgeSize * 0.54f;
-        int innerNear = Math.round((float) pxWidth * 0.354f - (badgeSize / 2f));
-        int innerFar = Math.round((float) pxWidth * 0.646f - (badgeSize / 2f));
+        int innerNear = Math.round((float) pxWidth * 0.362f - (badgeSize / 2f));
+        int innerFar = Math.round((float) pxWidth * 0.638f - (badgeSize / 2f));
 
         for (Player pl : players) {
-            TextView badge = getTeamBadgeByPosition(pl.getPosition());
+            TeamBadgeView badge = getTeamBadgeByPosition(pl.getPosition());
             if (badge == null) {
                 continue;
             }
@@ -4042,30 +4073,12 @@ public class MainActivity extends AppCompatActivity {
             lp.leftMargin = leftMargin;
             lp.topMargin = topMargin;
             badge.setLayoutParams(lp);
-            badge.setText(teamLetter);
-            badge.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx);
-            badge.setRotation(rotation);
-            if (badge instanceof OutlinedTextView) {
-                ((OutlinedTextView) badge).setOutlineWidthPx(Math.max(2f, displayMetrics.density * 1.8f));
-            }
-            Drawable bg = AppCompatResources.getDrawable(this, R.drawable.team_badge_circle);
-            if (bg != null) {
-                Drawable mutated = bg.mutate();
-                if (mutated instanceof LayerDrawable) {
-                    Drawable fill = ((LayerDrawable) mutated).findDrawableByLayerId(R.id.badge_fill);
-                    if (fill instanceof GradientDrawable) {
-                        ((GradientDrawable) fill).setColor(partnerFillColor);
-                    }
-                } else if (mutated instanceof GradientDrawable) {
-                    ((GradientDrawable) mutated).setColor(partnerFillColor);
-                }
-                badge.setBackground(mutated);
-            }
+            badge.configure(teamLetter, partnerFillColor, rotation);
             badge.setVisibility(View.VISIBLE);
         }
     }
 
-    private TextView getTeamBadgeByPosition(int position) {
+    private TeamBadgeView getTeamBadgeByPosition(int position) {
         switch (position) {
             case 1:
                 return teamBadge1;

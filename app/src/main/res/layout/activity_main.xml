@@ -837,64 +837,32 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <com.vinaykpro.ludoking.OutlinedTextView
+        <com.vinaykpro.ludoking.TeamBadgeView
             android:id="@+id/teamBadge1"
             android:layout_width="25dp"
             android:layout_height="25dp"
-            android:background="@drawable/team_badge_circle"
             android:elevation="1dp"
-            android:fontFamily="@font/rcbold"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="B"
-            android:textColor="@color/white"
-            android:textSize="13sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
-        <com.vinaykpro.ludoking.OutlinedTextView
+        <com.vinaykpro.ludoking.TeamBadgeView
             android:id="@+id/teamBadge2"
             android:layout_width="25dp"
             android:layout_height="25dp"
-            android:background="@drawable/team_badge_circle"
             android:elevation="1dp"
-            android:fontFamily="@font/rcbold"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="A"
-            android:textColor="@color/white"
-            android:textSize="13sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
-        <com.vinaykpro.ludoking.OutlinedTextView
+        <com.vinaykpro.ludoking.TeamBadgeView
             android:id="@+id/teamBadge3"
             android:layout_width="25dp"
             android:layout_height="25dp"
-            android:background="@drawable/team_badge_circle"
             android:elevation="1dp"
-            android:fontFamily="@font/rcbold"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="A"
-            android:textColor="@color/white"
-            android:textSize="13sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
-        <com.vinaykpro.ludoking.OutlinedTextView
+        <com.vinaykpro.ludoking.TeamBadgeView
             android:id="@+id/teamBadge4"
             android:layout_width="25dp"
             android:layout_height="25dp"
-            android:background="@drawable/team_badge_circle"
             android:elevation="1dp"
-            android:fontFamily="@font/rcbold"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="B"
-            android:textColor="@color/white"
-            android:textSize="13sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
     </RelativeLayout>

@@ -409,11 +409,16 @@ public class DiceLogicTest {
         assertEquals(107, ref.padHeightPx);
         assertEquals(54, ref.padHorizontalInsetPx);
         assertEquals(19, ref.padVerticalGapPx);
-        assertTrue(ref.diceWidthPx >= 115 && ref.diceWidthPx <= 125);
-        assertTrue(ref.diceHeightPx > ref.diceWidthPx);
-        assertTrue("Resting dice must sit cleanly inside pink tray vertically", ref.diceBottomMarginPx > 0);
-        assertTrue("Token pin must be inset inside blue tab", ref.pinOuterMarginPx > 0);
-        assertTrue("Hint arrow must have positive size and travel", ref.hintArrowSizePx > 0 && ref.hintArrowTravelPx > 0);
+        assertEquals(117, ref.diceWidthPx);
+        assertEquals(135, ref.diceHeightPx);
+        assertTrue("Resting dice must sit dead-center inside pink tray vertically",
+                ref.diceBottomMarginPx >= 13 && ref.diceBottomMarginPx <= 17);
+        assertTrue("Resting dice must sit dead-center inside pink tray horizontally",
+                ref.diceInnerHorizontalMarginPx >= 1 && ref.diceInnerHorizontalMarginPx <= 5);
+        assertTrue("Token pin must be sleek and centered inside blue tab",
+                ref.pinWidthPx < ref.padHeightPx && ref.pinOuterMarginPx >= 14);
+        assertTrue("Hint arrow must have positive size and travel",
+                ref.hintArrowSizePx > 0 && ref.hintArrowTravelPx > 0);
 
         // Verify proportional scaling across 320dp, 360dp, 411dp, and 480dp boards
         int[] widths = {306, 689, 1034, 1378};
