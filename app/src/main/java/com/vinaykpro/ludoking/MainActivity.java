@@ -4228,32 +4228,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    void showUnlockRingFlash(float cellX, float cellY) {
-        View view = getStepBubble(1);
-        if (view == null) {
-            return;
-        }
-        view.animate().cancel();
-        if (animatorSets != null && animatorSets.length >= 1 && animatorSets[0] != null) {
-            animatorSets[0].cancel();
-        }
-        view.setBackground(AppCompatResources.getDrawable(this, R.drawable.unlock_ring_flash));
-        view.setTranslationX(cellX - sizeOfBox);
-        view.setTranslationY(cellY - sizeOfBox);
-        view.setScaleX(0.55f);
-        view.setScaleY(0.55f);
-        view.setAlpha(1.0f);
-        view.setVisibility(View.VISIBLE);
-        view.animate()
-                .scaleX(1.30f)
-                .scaleY(1.30f)
-                .alpha(0f)
-                .setDuration(300)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                .withEndAction(() -> view.setVisibility(View.INVISIBLE))
-                .start();
-    }
-
     void showStep(int viewIndex,String color, float x, float y) {
         if (animatorSets == null || animatorSets.length != 6) {
             initializeAnimatorSets();
