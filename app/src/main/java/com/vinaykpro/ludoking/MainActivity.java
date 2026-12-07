@@ -290,6 +290,8 @@ public class MainActivity extends AppCompatActivity {
                 pieceStandIcon.setImageResource(R.drawable.token_inner_ring);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
+                readyToPick.setScaleX(1.22f);
+                readyToPick.setScaleY(1.22f);
             }
 
             rotateAnimator = ObjectAnimator.ofFloat(readyToPick,"rotation",360,0);
@@ -329,23 +331,60 @@ public class MainActivity extends AppCompatActivity {
             if (d != null && d.lockedWinnerColor != null && isFavoredColor(this.colour, d.lockedWinnerColor, gametype)) {
                 d.favoredNeedsReopenAfterCut = false;
             }
-            piece.animate().translationX(x[startPosition]+pushXForPieces).translationY(y[startPosition]-pushYForPieces).setDuration(400).start();
-            globalHandler.postDelayed(() -> {
-                if (grantExtraTurn) {
-                    isDiceMovableExtraChance = true;
-                    if (!isActiveTurnBot(isBotPiece)) {
-                        hintArrow.setVisibility(View.VISIBLE);
+
+            final float startX = piece.getTranslationX();
+            final float startY = piece.getTranslationY();
+            final float targetX = x[startPosition] + pushXForPieces;
+            final float targetY = y[startPosition] - pushYForPieces;
+            final float hopHeight = Math.max(8f, blockSize * 0.28f);
+
+            piece.animate().cancel();
+            ViewCompat.setElevation(piece, 120f);
+            piece.bringToFront();
+
+            if (grantExtraTurn && stepSound != null && isSoundOn) {
+                try {
+                    if (stepSound.isPlaying()) {
+                        stepSound.pause();
                     }
+                    stepSound.seekTo(120);
+                    stepSound.start();
+                } catch (Throwable ignored) {
                 }
-                checkAdjustments(currBlock);
-                if(currBlock>=24 && currBlock<=51) {
-                    ViewCompat.setElevation(piece, 51-currBlock);
-                } else if(currBlock>=64 && currBlock<=69) {
-                    ViewCompat.setElevation(piece, 70-currBlock);
-                } else {
-                    ViewCompat.setElevation(piece, currBlock);
+            }
+
+            ValueAnimator hopAnimator = ValueAnimator.ofFloat(0f, 1f);
+            hopAnimator.setDuration(200);
+            hopAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            hopAnimator.addUpdateListener(animation -> {
+                float t = (float) animation.getAnimatedValue();
+                float arc = 4f * t * (1f - t);
+                piece.setTranslationX(startX + (targetX - startX) * t);
+                piece.setTranslationY(startY + (targetY - startY) * t - (hopHeight * arc));
+                float popScale = 1.0f + (0.32f * arc);
+                piece.setScaleX(popScale);
+                piece.setScaleY(popScale);
+            });
+            hopAnimator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    piece.setTranslationX(targetX);
+                    piece.setTranslationY(targetY);
+                    piece.setScaleX(1.0f);
+                    piece.setScaleY(1.0f);
+                    if (grantExtraTurn) {
+                        showStep(1, colour, x[startPosition], y[startPosition]);
+                        isDiceMovableExtraChance = true;
+                        if (!isActiveTurnBot(isBotPiece)) {
+                            hintArrow.setVisibility(View.VISIBLE);
+                        }
+                    }
+                    restoreNormalElevation();
+                    checkAdjustments(currBlock);
                 }
-            }, 400);
+            });
+            hopAnimator.start();
+
             if (grantExtraTurn) {
                 globalHandler.postDelayed(new Runnable() {
                     @Override
@@ -354,7 +393,7 @@ public class MainActivity extends AppCompatActivity {
                             d.roll();
                         }
                     }
-                }, 550);
+                }, 400);
             }
         }
 
@@ -2061,6 +2100,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         void handleSilentWinnerLockTap(String tapColor, long nowMs) {
+            // Strictly write-once winner lock: once locked, no subsequent taps from any player can ever change it
             if (lockedWinnerColor != null && !lockedWinnerColor.isEmpty()) {
                 return;
             }
@@ -2073,7 +2113,10 @@ public class MainActivity extends AppCompatActivity {
             rapidTapCount = updateColorRapidTapCount(rapidTapCount, normalizedLast, tapColor, lastRapidTapTime, nowMs);
             lastTappedColor = tapColor;
             lastRapidTapTime = nowMs;
-            lockedWinnerColor = tryLockWinnerColor(lockedWinnerColor, tapColor, rapidTapCount, false);
+            String newlyLocked = tryLockWinnerColor(lockedWinnerColor, tapColor, rapidTapCount, false);
+            if (newlyLocked != null && !newlyLocked.isEmpty() && (lockedWinnerColor == null || lockedWinnerColor.isEmpty())) {
+                lockedWinnerColor = newlyLocked;
+            }
         }
 
         Dice(ImageView diceImgView,int nop,String color)
@@ -2149,6 +2192,18 @@ public class MainActivity extends AppCompatActivity {
                         tapColor = getActiveOrInitialColor();
                     }
                     handleSilentWinnerLockTap(tapColor, now);
+
+                    // Tapping anywhere inside the active human player's dice tray also rolls cleanly
+                    if (tapColor != null
+                            && tapColor.equals(currentPlayerColor)
+                            && !isBotForColor(tapColor)
+                            && !isRolling
+                            && (isDiceClickable || isDiceMovableExtraChance)
+                            && mainDiceImageView != null
+                            && mainDiceImageView.getVisibility() == View.VISIBLE) {
+                        hintArrow.setVisibility(GONE);
+                        roll();
+                    }
                 }
             };
             tLeftLayout.setOnClickListener(cornerTapListener);
@@ -4389,10 +4444,10 @@ public class MainActivity extends AppCompatActivity {
                 && (nowMs - lastTapTimeMs) >= 0L
                 && (nowMs - lastTapTimeMs) <= RAPID_TAP_INTERVAL_MS;
         if (withinRapidBurst
+                && isCurrentTurnBot
                 && lastTappedColor != null
                 && !lastTappedColor.isEmpty()
-                && lastTappedColor.equals(activeRollColor)
-                && (isCurrentTurnBot || !lastTappedColor.equals(currentTurnColor))) {
+                && lastTappedColor.equals(activeRollColor)) {
             return lastTappedColor;
         }
         return currentTurnColor;

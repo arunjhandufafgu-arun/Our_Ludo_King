@@ -769,5 +769,46 @@ public class DiceLogicTest {
         assertTrue("TeamBadgeView 1..4 must be declared after YardBlinkOverlayView", badge1Pos > blinkPos && badge4Pos > badge1Pos);
         assertTrue("TeamBadgeView 1..4 must be declared before all 16 tokens so tokens always render above badges", badge4Pos < firstTokenPos);
     }
+
+    @Test
+    public void classicStarSystemAndStrictFourTapWinnerLockImmutability() throws Exception {
+        // 1. Verify authentic Ludo King classic 4-star system on the 4 white safe squares only (no stars on colored start squares)
+        java.nio.file.Path boardViewPath = java.nio.file.Paths.get("src/main/java/com/vinaykpro/ludoking/LudoBoardView.java");
+        String boardSrc = new String(java.nio.file.Files.readAllBytes(boardViewPath), java.nio.charset.StandardCharsets.UTF_8);
+        int starCalls = boardSrc.split("drawStarInCell\\(canvas,", -1).length - 1;
+        assertEquals("Classic Ludo King board must draw stars exclusively on the 4 white safe squares", 4, starCalls);
+
+        // 2. Verify pass-and-play human turn switch does NOT mis-credit Player B's tap to Player A
+        assertEquals("red", MainActivity.resolveRapidDiceTapColor(
+                false, "blue", "red", "blue", 1450L, 1650L, false
+        ));
+
+        // 3. Verify strict write-once lock: after first 4-tapper locks, no other color can ever change it
+        String locked = null;
+        int taps = 0;
+        long lastT = 0L;
+        String lastC = null;
+        for (int i = 0; i < 4; i++) {
+            long t = 5000L + i * 120L;
+            taps = MainActivity.updateColorRapidTapCount(taps, lastC, "green", lastT, t);
+            lastC = "green";
+            lastT = t;
+            locked = MainActivity.tryLockWinnerColor(locked, "green", taps, false);
+        }
+        assertEquals("green", locked);
+
+        String[] challengers = {"blue", "red", "yellow"};
+        for (String challenger : challengers) {
+            for (int i = 0; i < 8; i++) {
+                long t = 9000L + i * 100L;
+                taps = MainActivity.updateColorRapidTapCount(taps, lastC, challenger, lastT, t);
+                lastC = challenger;
+                lastT = t;
+                locked = MainActivity.tryLockWinnerColor(locked, challenger, taps, false);
+                assertEquals("Locked winner must NEVER change once set by the first 4-tapper", "green", locked);
+            }
+        }
+    }
 }
+
 
