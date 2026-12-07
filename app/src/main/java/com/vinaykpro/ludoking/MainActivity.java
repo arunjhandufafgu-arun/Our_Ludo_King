@@ -227,7 +227,8 @@ public class MainActivity extends AppCompatActivity {
 
 
         private final ObjectAnimator rotateAnimator;
-        private final float readyRingBaseScale;
+        private final float readyRingYardScale;
+        private final float readyRingTrackScale;
 
         Piece(String color,ConstraintLayout piece,ImageView readyToPick,ImageView pieceIcon,ImageView pieceStandIcon,int startPosition,float defX,float defY,boolean isBotPiece)
         {
@@ -286,20 +287,22 @@ public class MainActivity extends AppCompatActivity {
                 params.startToStart = pieceIcon.getId();
                 params.endToEnd = pieceIcon.getId();
                 this.readyToPick.setLayoutParams(params);
-                readyRingBaseScale = 1.10f;
-                readyToPick.setScaleX(readyRingBaseScale);
-                readyToPick.setScaleY(readyRingBaseScale);
+                readyRingYardScale = 1.18f;
+                readyRingTrackScale = 1.08f;
+                readyToPick.setScaleX(readyRingYardScale);
+                readyToPick.setScaleY(readyRingYardScale);
             } else {
                 pieceStandIcon.setImageResource(R.drawable.token_inner_ring);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
-                readyRingBaseScale = 1.04f;
-                readyToPick.setScaleX(readyRingBaseScale);
-                readyToPick.setScaleY(readyRingBaseScale);
+                readyRingYardScale = 1.24f;
+                readyRingTrackScale = 0.98f;
+                readyToPick.setScaleX(readyRingYardScale);
+                readyToPick.setScaleY(readyRingYardScale);
             }
 
             rotateAnimator = ObjectAnimator.ofFloat(readyToPick, "rotation", 0f, 360f);
-            rotateAnimator.setDuration(1800);
+            rotateAnimator.setDuration(1350);
             rotateAnimator.setRepeatCount(ObjectAnimator.INFINITE);
             rotateAnimator.setRepeatMode(ObjectAnimator.RESTART);
             rotateAnimator.setInterpolator(new LinearInterpolator());
@@ -340,7 +343,7 @@ public class MainActivity extends AppCompatActivity {
             final float startY = piece.getTranslationY();
             final float targetX = x[startPosition] + pushXForPieces;
             final float targetY = y[startPosition] - pushYForPieces;
-            final float hopHeight = Math.max(10f, blockSize * 0.34f);
+            final float hopHeight = Math.max(6f, blockSize * 0.22f);
 
             piece.animate().cancel();
             ViewCompat.setElevation(piece, 120f);
@@ -358,33 +361,48 @@ public class MainActivity extends AppCompatActivity {
             }
 
             ValueAnimator hopAnimator = ValueAnimator.ofFloat(0f, 1f);
-            hopAnimator.setDuration(220);
-            hopAnimator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            hopAnimator.setDuration(165);
+            hopAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.35f));
             hopAnimator.addUpdateListener(animation -> {
                 float t = (float) animation.getAnimatedValue();
                 float arc = (float) Math.sin(Math.PI * t);
                 piece.setTranslationX(startX + (targetX - startX) * t);
                 piece.setTranslationY(startY + (targetY - startY) * t - (hopHeight * arc));
-                float popScale = 1.0f + (0.32f * arc);
+                float popScale = 1.0f + (0.16f * arc);
                 piece.setScaleX(popScale);
                 piece.setScaleY(popScale);
+                if (normalPiece && pieceStandIcon != null) {
+                    pieceStandIcon.setAlpha(1.0f - (0.45f * arc));
+                }
             });
             hopAnimator.addListener(new AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(Animator animation) {
+                private void finishUnlockPlacement() {
                     piece.setTranslationX(targetX);
                     piece.setTranslationY(targetY);
                     piece.setScaleX(1.0f);
                     piece.setScaleY(1.0f);
+                    if (normalPiece && pieceStandIcon != null) {
+                        pieceStandIcon.setAlpha(1.0f);
+                    }
+                    restoreNormalElevation();
+                    checkAdjustments(currBlock);
+                }
+
+                @Override
+                public void onAnimationCancel(Animator animation) {
+                    finishUnlockPlacement();
+                }
+
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    finishUnlockPlacement();
                     if (grantExtraTurn) {
-                        showStep(1, colour, x[startPosition], y[startPosition]);
+                        showUnlockRingFlash(x[startPosition], y[startPosition]);
                         isDiceMovableExtraChance = true;
                         if (!isActiveTurnBot(isBotPiece)) {
                             hintArrow.setVisibility(View.VISIBLE);
                         }
                     }
-                    restoreNormalElevation();
-                    checkAdjustments(currBlock);
                 }
             });
             hopAnimator.start();
@@ -487,10 +505,11 @@ public class MainActivity extends AppCompatActivity {
             piece.setClickable(true);
             ViewCompat.setElevation(piece, 120f);
             piece.bringToFront();
+            float ringScale = isAlive ? readyRingTrackScale : readyRingYardScale;
             readyToPick.setVisibility(View.VISIBLE);
             readyToPick.setAlpha(1.0f);
-            readyToPick.setScaleX(readyRingBaseScale);
-            readyToPick.setScaleY(readyRingBaseScale);
+            readyToPick.setScaleX(ringScale);
+            readyToPick.setScaleY(ringScale);
             if (rotateAnimator.isRunning()) {
                 rotateAnimator.cancel();
             }
@@ -510,8 +529,9 @@ public class MainActivity extends AppCompatActivity {
             piece.setClickable(false);
             rotateAnimator.cancel();
             readyToPick.setVisibility(View.INVISIBLE);
-            readyToPick.setScaleX(readyRingBaseScale);
-            readyToPick.setScaleY(readyRingBaseScale);
+            float ringScale = isAlive ? readyRingTrackScale : readyRingYardScale;
+            readyToPick.setScaleX(ringScale);
+            readyToPick.setScaleY(ringScale);
             restoreNormalElevation();
             if(currBlock!=-1) {
                 checkAdjustments(currBlock);
@@ -4206,6 +4226,32 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    void showUnlockRingFlash(float cellX, float cellY) {
+        View view = getStepBubble(1);
+        if (view == null) {
+            return;
+        }
+        view.animate().cancel();
+        if (animatorSets != null && animatorSets.length >= 1 && animatorSets[0] != null) {
+            animatorSets[0].cancel();
+        }
+        view.setBackground(AppCompatResources.getDrawable(this, R.drawable.unlock_ring_flash));
+        view.setTranslationX(cellX - sizeOfBox);
+        view.setTranslationY(cellY - sizeOfBox);
+        view.setScaleX(0.55f);
+        view.setScaleY(0.55f);
+        view.setAlpha(1.0f);
+        view.setVisibility(View.VISIBLE);
+        view.animate()
+                .scaleX(1.30f)
+                .scaleY(1.30f)
+                .alpha(0f)
+                .setDuration(300)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .withEndAction(() -> view.setVisibility(View.INVISIBLE))
+                .start();
+    }
+
     void showStep(int viewIndex,String color, float x, float y) {
         if (animatorSets == null || animatorSets.length != 6) {
             initializeAnimatorSets();
@@ -4215,11 +4261,16 @@ public class MainActivity extends AppCompatActivity {
         view = getStepBubble(viewIndex);
 
         if (view != null) {
+            view.animate().cancel();
+            view.setAlpha(1.0f);
             view.setBackground(getColorDrawable(color));
             view.setTranslationX(x-sizeOfBox);
             view.setTranslationY(y-sizeOfBox);
 
             AnimatorSet animatorSet = animatorSets[viewIndex - 1];
+            if (animatorSet != null && animatorSet.isRunning()) {
+                animatorSet.cancel();
+            }
             view.setVisibility(View.VISIBLE);
             animatorSet.start();
         }
