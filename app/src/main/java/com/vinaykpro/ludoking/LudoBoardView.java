@@ -168,10 +168,10 @@ public class LudoBoardView extends AppCompatImageView {
         drawStarInCell(canvas, 8, 12, cell, Color.WHITE, COLOR_SAFE_STAR_STROKE, starStroke);
 
         // 7. Authentic sleek Ludo King chevron home-entry arrows
-        drawEntryArrow(canvas, 0, 7, cell, 0f, COLOR_GREEN);     // Right ->
-        drawEntryArrow(canvas, 7, 0, cell, 90f, COLOR_YELLOW);   // Down  v
-        drawEntryArrow(canvas, 14, 7, cell, 180f, COLOR_BLUE);   // Left  <-
-        drawEntryArrow(canvas, 7, 14, cell, 270f, COLOR_RED);    // Up    ^
+        drawEntryArrow(canvas, 0, 7, cell, 0f, COLOR_GREEN);                       // Right ->
+        drawEntryArrow(canvas, 7, 0, cell, 90f, Color.parseColor("#E8B200"));      // Down  v (high-contrast gold on white)
+        drawEntryArrow(canvas, 14, 7, cell, 180f, COLOR_BLUE);                     // Left  <-
+        drawEntryArrow(canvas, 7, 14, cell, 270f, COLOR_RED);                      // Up    ^
 
         // 8. Clean perimeter border framing the full 15x15 board
         strokePaint.setColor(COLOR_OUTER_BORDER);

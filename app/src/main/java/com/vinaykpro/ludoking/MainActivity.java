@@ -227,6 +227,7 @@ public class MainActivity extends AppCompatActivity {
 
 
         private final ObjectAnimator rotateAnimator;
+        private final float readyRingBaseScale;
 
         Piece(String color,ConstraintLayout piece,ImageView readyToPick,ImageView pieceIcon,ImageView pieceStandIcon,int startPosition,float defX,float defY,boolean isBotPiece)
         {
@@ -285,17 +286,20 @@ public class MainActivity extends AppCompatActivity {
                 params.startToStart = pieceIcon.getId();
                 params.endToEnd = pieceIcon.getId();
                 this.readyToPick.setLayoutParams(params);
-                readyToPick.setScaleX(1.2f);readyToPick.setScaleY(1.2f);
+                readyRingBaseScale = 1.10f;
+                readyToPick.setScaleX(readyRingBaseScale);
+                readyToPick.setScaleY(readyRingBaseScale);
             } else {
                 pieceStandIcon.setImageResource(R.drawable.token_inner_ring);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
-                readyToPick.setScaleX(1.22f);
-                readyToPick.setScaleY(1.22f);
+                readyRingBaseScale = 1.04f;
+                readyToPick.setScaleX(readyRingBaseScale);
+                readyToPick.setScaleY(readyRingBaseScale);
             }
 
-            rotateAnimator = ObjectAnimator.ofFloat(readyToPick,"rotation",360,0);
-            rotateAnimator.setDuration(900);
+            rotateAnimator = ObjectAnimator.ofFloat(readyToPick, "rotation", 0f, 360f);
+            rotateAnimator.setDuration(1800);
             rotateAnimator.setRepeatCount(ObjectAnimator.INFINITE);
             rotateAnimator.setRepeatMode(ObjectAnimator.RESTART);
             rotateAnimator.setInterpolator(new LinearInterpolator());
@@ -336,7 +340,7 @@ public class MainActivity extends AppCompatActivity {
             final float startY = piece.getTranslationY();
             final float targetX = x[startPosition] + pushXForPieces;
             final float targetY = y[startPosition] - pushYForPieces;
-            final float hopHeight = Math.max(8f, blockSize * 0.28f);
+            final float hopHeight = Math.max(10f, blockSize * 0.34f);
 
             piece.animate().cancel();
             ViewCompat.setElevation(piece, 120f);
@@ -354,11 +358,11 @@ public class MainActivity extends AppCompatActivity {
             }
 
             ValueAnimator hopAnimator = ValueAnimator.ofFloat(0f, 1f);
-            hopAnimator.setDuration(200);
-            hopAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            hopAnimator.setDuration(220);
+            hopAnimator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
             hopAnimator.addUpdateListener(animation -> {
                 float t = (float) animation.getAnimatedValue();
-                float arc = 4f * t * (1f - t);
+                float arc = (float) Math.sin(Math.PI * t);
                 piece.setTranslationX(startX + (targetX - startX) * t);
                 piece.setTranslationY(startY + (targetY - startY) * t - (hopHeight * arc));
                 float popScale = 1.0f + (0.32f * arc);
@@ -485,6 +489,8 @@ public class MainActivity extends AppCompatActivity {
             piece.bringToFront();
             readyToPick.setVisibility(View.VISIBLE);
             readyToPick.setAlpha(1.0f);
+            readyToPick.setScaleX(readyRingBaseScale);
+            readyToPick.setScaleY(readyRingBaseScale);
             if (rotateAnimator.isRunning()) {
                 rotateAnimator.cancel();
             }
@@ -504,6 +510,8 @@ public class MainActivity extends AppCompatActivity {
             piece.setClickable(false);
             rotateAnimator.cancel();
             readyToPick.setVisibility(View.INVISIBLE);
+            readyToPick.setScaleX(readyRingBaseScale);
+            readyToPick.setScaleY(readyRingBaseScale);
             restoreNormalElevation();
             if(currBlock!=-1) {
                 checkAdjustments(currBlock);
@@ -4145,12 +4153,12 @@ public class MainActivity extends AppCompatActivity {
                 case 2:
                     leftMargin = innerFar;
                     topMargin = innerNear;
-                    rotation = 135f;
+                    rotation = -135f;
                     break;
                 case 3:
                     leftMargin = innerNear;
                     topMargin = innerFar;
-                    rotation = -45f;
+                    rotation = 45f;
                     break;
                 case 4:
                 default:
