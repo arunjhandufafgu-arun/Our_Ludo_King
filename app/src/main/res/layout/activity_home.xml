@@ -513,6 +513,8 @@
         app:layout_constraintBottom_toTopOf="@+id/homeBottomNavBar"
         app:layout_constraintDimensionRatio="H,1.02:1"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintWidth_percent="0.145"
         app:srcCompat="@drawable/menu_spin_wheel" />
 

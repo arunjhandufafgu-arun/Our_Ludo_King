@@ -504,24 +504,27 @@ public class DiceLogicTest {
     @Test
     public void tokenDrawablesAndLowerRingResources_areValidAndIntact() throws Exception {
         java.nio.file.Path resDir = java.nio.file.Paths.get("src/main/res");
-        java.nio.file.Path innerRingPng = resDir.resolve("drawable/token_inner_ring.png");
-        assertTrue("token_inner_ring.png must exist", java.nio.file.Files.exists(innerRingPng));
         assertFalse("corrupt innercircle.png must remain removed", java.nio.file.Files.exists(resDir.resolve("drawable/innercircle.png")));
-        assertFalse("stale token_inner_ring.xml must not conflict with PNG", java.nio.file.Files.exists(resDir.resolve("drawable/token_inner_ring.xml")));
+        assertFalse("stale token_inner_ring.xml must not exist", java.nio.file.Files.exists(resDir.resolve("drawable/token_inner_ring.xml")));
+
+        java.nio.file.Path innerRingPath = resDir.resolve("drawable/innercircle.xml");
+        assertTrue("innercircle.xml must exist", java.nio.file.Files.exists(innerRingPath));
+        String innerRingXml = new String(java.nio.file.Files.readAllBytes(innerRingPath), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("innercircle.xml must contain original maroon ring color #762D30", innerRingXml.contains("#762D30"));
 
         String layoutXml = new String(java.nio.file.Files.readAllBytes(resDir.resolve("layout/activity_main.xml")), java.nio.charset.StandardCharsets.UTF_8);
-        int innerRingSrcRefs = layoutXml.split("android:src=\"@drawable/token_inner_ring\"", -1).length - 1;
-        int innerRingCompatRefs = layoutXml.split("app:srcCompat=\"@drawable/token_inner_ring\"", -1).length - 1;
+        int innerRingSrcRefs = layoutXml.split("android:src=\"@drawable/innercircle\"", -1).length - 1;
+        int innerRingCompatRefs = layoutXml.split("app:srcCompat=\"@drawable/innercircle\"", -1).length - 1;
+        assertEquals("All 16 tokens must set android:src to @drawable/innercircle", 16, innerRingSrcRefs);
+        assertEquals("All 16 tokens must set app:srcCompat to @drawable/innercircle", 16, innerRingCompatRefs);
+
         int outerRingSrcRefs = layoutXml.split("android:src=\"@drawable/outercircle\"", -1).length - 1;
         int outerRingCompatRefs = layoutXml.split("app:srcCompat=\"@drawable/outercircle\"", -1).length - 1;
-        assertEquals("All 16 tokens must set android:src to @drawable/token_inner_ring", 16, innerRingSrcRefs);
-        assertEquals("All 16 tokens must set app:srcCompat to @drawable/token_inner_ring", 16, innerRingCompatRefs);
         assertEquals("All 16 tokens must set android:src to @drawable/outercircle", 16, outerRingSrcRefs);
         assertEquals("All 16 tokens must set app:srcCompat to @drawable/outercircle", 16, outerRingCompatRefs);
 
-        // Verify all token & lower-ring PNGs have valid PNG signature, non-truncated chunks, valid CRCs, and IEND
+        // Verify all token & active-ring PNGs have valid PNG signature, non-truncated chunks, valid CRCs, and IEND
         String[] criticalPngs = new String[]{
-                "drawable/token_inner_ring.png",
                 "drawable/outercircle.png",
                 "drawable/redpiece.png",
                 "drawable/greenpiece.png",

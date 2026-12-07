@@ -292,10 +292,10 @@ public class MainActivity extends AppCompatActivity {
                 readyToPick.setScaleX(readyRingYardScale);
                 readyToPick.setScaleY(readyRingYardScale);
             } else {
-                pieceStandIcon.setImageResource(R.drawable.token_inner_ring);
+                pieceStandIcon.setImageResource(R.drawable.innercircle);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
-                readyRingYardScale = 1.28f;
+                readyRingYardScale = 1.16f;
                 readyRingTrackScale = 1.12f;
                 readyToPick.setScaleX(readyRingYardScale);
                 readyToPick.setScaleY(readyRingYardScale);
@@ -339,13 +339,12 @@ public class MainActivity extends AppCompatActivity {
                 d.favoredNeedsReopenAfterCut = false;
             }
 
-            final float startX = piece.getTranslationX();
-            final float startY = piece.getTranslationY();
             final float targetX = x[startPosition] + pushXForPieces;
             final float targetY = y[startPosition] - pushYForPieces;
-            final float hopHeight = Math.max(14f, blockSize * 0.62f);
 
             piece.animate().cancel();
+            piece.setScaleX(1.0f);
+            piece.setScaleY(1.0f);
             ViewCompat.setElevation(piece, 120f);
             piece.bringToFront();
             if (normalPiece && pieceStandIcon != null) {
@@ -364,50 +363,49 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            ValueAnimator hopAnimator = ValueAnimator.ofFloat(0f, 1f);
-            hopAnimator.setDuration(260);
-            hopAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
-            hopAnimator.addUpdateListener(animation -> {
-                float t = (float) animation.getAnimatedValue();
-                float arc = (float) Math.sin(Math.PI * t);
-                piece.setTranslationX(startX + (targetX - startX) * t);
-                piece.setTranslationY(startY + (targetY - startY) * t - (hopHeight * arc));
-                float popScale = 1.0f + (0.42f * arc);
-                piece.setScaleX(popScale);
-                piece.setScaleY(popScale);
-            });
-            hopAnimator.addListener(new AnimatorListenerAdapter() {
-                private void finishUnlockPlacement() {
-                    piece.setTranslationX(targetX);
-                    piece.setTranslationY(targetY);
-                    piece.setScaleX(1.0f);
-                    piece.setScaleY(1.0f);
-                    if (normalPiece && pieceStandIcon != null) {
-                        pieceStandIcon.setVisibility(View.VISIBLE);
-                        pieceStandIcon.setAlpha(1.0f);
-                    }
-                    restoreNormalElevation();
-                    checkAdjustments(currBlock);
-                }
+            piece.animate()
+                    .translationX(targetX)
+                    .translationY(targetY)
+                    .setDuration(350)
+                    .setListener(new AnimatorListenerAdapter() {
+                        private boolean finished = false;
 
-                @Override
-                public void onAnimationCancel(Animator animation) {
-                    finishUnlockPlacement();
-                }
-
-                @Override
-                public void onAnimationEnd(Animator animation) {
-                    finishUnlockPlacement();
-                    if (grantExtraTurn) {
-                        showStep(1, colour, x[startPosition], y[startPosition]);
-                        isDiceMovableExtraChance = true;
-                        if (!isActiveTurnBot(isBotPiece)) {
-                            hintArrow.setVisibility(View.VISIBLE);
+                        private void finishUnlockPlacement() {
+                            if (finished) {
+                                return;
+                            }
+                            finished = true;
+                            piece.animate().setListener(null);
+                            piece.setTranslationX(targetX);
+                            piece.setTranslationY(targetY);
+                            piece.setScaleX(1.0f);
+                            piece.setScaleY(1.0f);
+                            if (normalPiece && pieceStandIcon != null) {
+                                pieceStandIcon.setVisibility(View.VISIBLE);
+                                pieceStandIcon.setAlpha(1.0f);
+                            }
+                            restoreNormalElevation();
+                            checkAdjustments(currBlock);
                         }
-                    }
-                }
-            });
-            hopAnimator.start();
+
+                        @Override
+                        public void onAnimationCancel(Animator animation) {
+                            finishUnlockPlacement();
+                        }
+
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            finishUnlockPlacement();
+                            if (grantExtraTurn) {
+                                showStep(1, colour, x[startPosition], y[startPosition]);
+                                isDiceMovableExtraChance = true;
+                                if (!isActiveTurnBot(isBotPiece)) {
+                                    hintArrow.setVisibility(View.VISIBLE);
+                                }
+                            }
+                        }
+                    })
+                    .start();
 
             if (grantExtraTurn) {
                 globalHandler.postDelayed(new Runnable() {
@@ -417,7 +415,7 @@ public class MainActivity extends AppCompatActivity {
                             d.roll();
                         }
                     }
-                }, 420);
+                }, 500);
             }
         }
 

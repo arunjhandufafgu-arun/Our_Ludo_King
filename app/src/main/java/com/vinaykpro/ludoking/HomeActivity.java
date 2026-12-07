@@ -138,15 +138,6 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         if(isMusicOn) {
-            try {
-                m = MediaPlayer.create(this, R.raw.music);
-                if (m != null) {
-                    m.setLooping(true);
-                    m.start();
-                }
-            } catch (Throwable ignored) {
-                m = null;
-            }
             stgsmusiconoffbtn.setImageDrawable(ResourcesCompat.getDrawable(getResources(),R.drawable.musicon,null));
         } else { stgsmusiconoffbtn.setImageDrawable(ResourcesCompat.getDrawable(getResources(),R.drawable.musicoff,null)); }
 
@@ -154,14 +145,30 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
             stgssoundonoffbtn.setImageDrawable(ResourcesCompat.getDrawable(getResources(),R.drawable.soundon,null));
         } else { stgssoundonoffbtn.setImageDrawable(ResourcesCompat.getDrawable(getResources(),R.drawable.soundoff,null)); }
 
-        try {
-            clickSoundEffect = MediaPlayer.create(this,R.raw.click);
-            if (clickSoundEffect != null) {
-                clickSoundEffect.seekTo(0);
+        getWindow().getDecorView().post(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
             }
-        } catch (Throwable ignored) {
-            clickSoundEffect = null;
-        }
+            if (isMusicOn) {
+                try {
+                    m = MediaPlayer.create(HomeActivity.this, R.raw.music);
+                    if (m != null) {
+                        m.setLooping(true);
+                        m.start();
+                    }
+                } catch (Throwable ignored) {
+                    m = null;
+                }
+            }
+            try {
+                clickSoundEffect = MediaPlayer.create(HomeActivity.this, R.raw.click);
+                if (clickSoundEffect != null) {
+                    clickSoundEffect.seekTo(0);
+                }
+            } catch (Throwable ignored) {
+                clickSoundEffect = null;
+            }
+        });
 
         ImageView imageView = findViewById(R.id.imageView15);
         if (imageView != null) {

@@ -179,8 +179,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/red1activecircle"
@@ -223,8 +223,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/red2activecircle"
@@ -267,8 +267,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/red3activecircle"
@@ -311,8 +311,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/red4activecircle"
@@ -355,8 +355,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/green1activecircle"
@@ -399,8 +399,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/green2activecircle"
@@ -443,8 +443,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/green3activecircle"
@@ -487,8 +487,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/green4activecircle"
@@ -531,8 +531,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/blue1activecircle"
@@ -575,8 +575,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/blue2activecircle"
@@ -619,8 +619,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/blue3activecircle"
@@ -663,8 +663,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/blue4activecircle"
@@ -708,8 +708,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/yellow1activecircle"
@@ -752,8 +752,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/yellow2activecircle"
@@ -796,8 +796,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/yellow3activecircle"
@@ -840,8 +840,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/token_inner_ring"
-                app:srcCompat="@drawable/token_inner_ring" />
+                android:src="@drawable/innercircle"
+                app:srcCompat="@drawable/innercircle" />
 
             <ImageView
                 android:id="@+id/yellow4activecircle"
