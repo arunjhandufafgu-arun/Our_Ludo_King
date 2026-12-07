@@ -165,14 +165,18 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
 
         ImageView imageView = findViewById(R.id.imageView15);
         if (imageView != null) {
-            try {
-                Glide.with(this)
-                        .asGif()
-                        .load(R.raw.ludotopmainicon)
-                        .override(520, 320)
-                        .into(imageView);
-            } catch (Throwable ignored) {
-            }
+            imageView.setImageResource(R.drawable.menu_ludo_hero);
+            ObjectAnimator heroBreathX = ObjectAnimator.ofFloat(imageView, "scaleX", 1.0f, 1.022f);
+            heroBreathX.setDuration(1800);
+            heroBreathX.setRepeatCount(ObjectAnimator.INFINITE);
+            heroBreathX.setRepeatMode(ObjectAnimator.REVERSE);
+            heroBreathX.start();
+
+            ObjectAnimator heroBreathY = ObjectAnimator.ofFloat(imageView, "scaleY", 1.0f, 1.022f);
+            heroBreathY.setDuration(1800);
+            heroBreathY.setRepeatCount(ObjectAnimator.INFINITE);
+            heroBreathY.setRepeatMode(ObjectAnimator.REVERSE);
+            heroBreathY.start();
         }
         rotateAnimator = ObjectAnimator.ofFloat(findViewById(R.id.imageView21),"rotation",0,360);
         rotateAnimator.setDuration(900);

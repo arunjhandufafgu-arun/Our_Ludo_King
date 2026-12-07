@@ -55,7 +55,7 @@ public class HomeTopBarView extends View {
         goldStrokePaint.setColor(Color.parseColor("#F5C527"));
 
         topHighlightPaint.setStyle(Paint.Style.STROKE);
-        topHighlightPaint.setColor(Color.parseColor("#4D8CD0FF"));
+        topHighlightPaint.setColor(Color.parseColor("#E6C235"));
     }
 
     @Override
@@ -65,11 +65,11 @@ public class HomeTopBarView extends View {
             fillPaint.setShader(new LinearGradient(
                     0f, 0f, 0f, h,
                     new int[]{
-                            Color.parseColor("#1873D9"),
-                            Color.parseColor("#0E54B3"),
-                            Color.parseColor("#093982")
+                            Color.parseColor("#1D6FD8"),
+                            Color.parseColor("#1255B8"),
+                            Color.parseColor("#0B3D8C")
                     },
-                    new float[]{0f, 0.55f, 1f},
+                    new float[]{0f, 0.52f, 1f},
                     Shader.TileMode.CLAMP
             ));
         }
@@ -85,11 +85,11 @@ public class HomeTopBarView extends View {
         }
 
         float density = getResources().getDisplayMetrics().density;
-        float strokeW = Math.max(2f, 2.2f * density);
-        float pocketY = h - 4.0f * density;
-        float mainBarY = h * 0.65f;
-        float curveStartX = Math.max(60f * density, w * 0.162f);
-        float curveEndX = curveStartX + Math.max(16f * density, w * 0.044f);
+        float strokeW = Math.max(1.8f, 1.8f * density);
+        float pocketY = h - 3.0f * density;
+        float mainBarY = h * 0.62f;
+        float curveStartX = Math.max(46f * density, w * 0.128f);
+        float curveEndX = curveStartX + Math.max(15f * density, w * 0.042f);
         float midX = (curveStartX + curveEndX) * 0.5f;
 
         // Build bottom contour path
@@ -119,15 +119,15 @@ public class HomeTopBarView extends View {
 
         // Soft drop shadow along the bottom gold rim
         shadowPath.reset();
-        shadowPath.addPath(bottomCurvePath, 0f, 2.2f * density);
-        shadowPaint.setStrokeWidth(strokeW + 2.5f * density);
+        shadowPath.addPath(bottomCurvePath, 0f, 1.8f * density);
+        shadowPaint.setStrokeWidth(strokeW + 2.2f * density);
         canvas.drawPath(shadowPath, shadowPaint);
 
         // Glossy royal-blue gradient body
         canvas.drawPath(fillPath, fillPaint);
 
-        // Subtle crisp sky-blue top highlight line
-        topHighlightPaint.setStrokeWidth(Math.max(1f, 1.2f * density));
+        // Crisp golden top trim line matching reference header
+        topHighlightPaint.setStrokeWidth(Math.max(1f, 1.1f * density));
         canvas.drawLine(0f, topHighlightPaint.getStrokeWidth() * 0.5f, w, topHighlightPaint.getStrokeWidth() * 0.5f, topHighlightPaint);
 
         // Signature golden curved bottom trim
