@@ -62,7 +62,8 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
     boolean tokenNormal = true;
     // home layout views
     ConstraintLayout exitAppLayout;
-    ImageView profiletop,playonline,playwithfriends,computer,passnplay,shopbutton,exitgamebtn,settingsbtn,invitefriendsbtn,tmntbtn;
+    ImageView profiletop,playonline,playwithfriends,computer,passnplay,shopbutton,exitgamebtn,settingsbtn,invitefriendsbtn,tmntbtn,teamUpBtn;
+    boolean openedTeamUpDirectly = false;
     TextView usernamehomescreen,diamondscount1,diamondscount2,coinscount1,coinscount2;
     // settings layout views
     ImageView stgsbackbtn,stgssharebtn,stgslikebtn,stgsgeturpverifiedbtn,stgssoundonoffbtn,stgsmusiconoffbtn,stgsplaybtn,stgslanguagebtn,stgsselectbtn,stgsviewbtn1,stgsfaqbtn,stgscomposebtn,stgsrulesbtn,stgsviewbtn2,stgsmoregamesbtn,stgslboardbtn,stgsviewbtn3,stgseditbtn,stgsinfobtn,stgsdelaccountbtn,stgsfbbtn,stgsinstabtn,stgstwitterbtn,stgsytbtn,stgsmoregameslongbtn;
@@ -134,39 +135,7 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
             getSupportActionBar().hide();
         }
         initViews();
-        View v = findViewById(R.id.homebackgroundview);
-        ConstraintLayout.LayoutParams bgparams = new ConstraintLayout.LayoutParams((int)pxWidth,(int)(pxHeight+getStatusBarHeight()+60));
-        v.setLayoutParams(bgparams);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        int navHeight = (int)(pxWidth*0.23518);
-        ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams((int)pxWidth,navHeight);
-        topNavBar.setLayoutParams(params);
-        params = new ConstraintLayout.LayoutParams((int)(pxWidth*0.62222), (int)(navHeight*0.22834));
-        params.topMargin = (int)(navHeight*0.043307f);
-        params.startToStart = R.id.topNavBar;
-        params.topToTop = R.id.topNavBar;
-        params.endToEnd = R.id.topNavBar;
-        coinAndDiamondBG.setLayoutParams(params);
-        params = new ConstraintLayout.LayoutParams((int)(pxWidth*0.32), (int)((pxWidth*0.32)+((pxWidth*0.32)*0.14)));
-        params.topMargin = (int)(pxWidth*0.05);
-        params.leftMargin = (int)(pxWidth*0.15);
-        params.topToBottom = R.id.imageView15;
-        params.startToStart = R.id.root;
-        playonline.setLayoutParams(params);
-        params = new ConstraintLayout.LayoutParams((int)(pxWidth*0.32), (int)((pxWidth*0.32)+((pxWidth*0.32)*0.14)));
-        params.topMargin = (int)(pxWidth*0.05);
-        params.rightMargin = (int)(pxWidth*0.15);
-        params.topToBottom = R.id.imageView15;
-        params.endToEnd = R.id.root;
-        playwithfriends.setLayoutParams(params);
-        params = new ConstraintLayout.LayoutParams((int)(pxWidth*0.32), (int)((pxWidth*0.32)+((pxWidth*0.32)*0.14)));
-        params.leftToLeft = playonline.getId();
-        params.topToBottom = playonline.getId();
-        computer.setLayoutParams(params);
-        params = new ConstraintLayout.LayoutParams((int)(pxWidth*0.32), (int)((pxWidth*0.32)+((pxWidth*0.32)*0.14)));
-        params.rightToRight = playwithfriends.getId();
-        params.topToBottom = playwithfriends.getId();
-        passnplay.setLayoutParams(params);
 
         if(isMusicOn) {
             try {
@@ -200,7 +169,7 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
                 Glide.with(this)
                         .asGif()
                         .load(R.raw.ludotopmainicon)
-                        .override(220, 220)
+                        .override(520, 320)
                         .into(imageView);
             } catch (Throwable ignored) {
             }
@@ -365,6 +334,38 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
 
         playonline.setOnTouchListener(clickBounceEffect);
         playonline.setOnClickListener(noInternetOnClick);
+        if (teamUpBtn != null) {
+            teamUpBtn.setOnTouchListener(clickBounceEffect);
+            teamUpBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    giveClickSound();
+                    pnpgametype = 2;
+                    openedTeamUpDirectly = true;
+                    if (tokenNormal) {
+                        t2t1p1.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.bluepiece, null));
+                        t2t1p2.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.greenpiece, null));
+                        t2t2p1.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.redpiece, null));
+                        t2t2p2.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.yellowpiece, null));
+                    } else {
+                        t2t1p1.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.bluepiecestylish, null));
+                        t2t1p2.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.greenpiecestylish, null));
+                        t2t2p1.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.redpiecestylish, null));
+                        t2t2p2.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.yellowpiecestylish, null));
+                    }
+                    pnpteamuplayout.setScaleX(0.0f);
+                    pnpteamuplayout.setScaleY(0.0f);
+                    pnpteamuplayout.setVisibility(View.VISIBLE);
+                    pnpteamuplayout.animate().scaleX(1.0f).scaleY(1.0f).setInterpolator(new OvershootInterpolator()).setDuration(200).setListener(new AnimatorListenerAdapter() {
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            super.onAnimationEnd(animation);
+                            pnpteamuplayout.animate().setListener(null);
+                        }
+                    }).start();
+                }
+            });
+        }
         playwithfriends.setOnTouchListener(clickBounceEffect);
         playwithfriends.setOnClickListener(noInternetOnClick);
         computer.setOnTouchListener(clickBounceEffect);
@@ -470,6 +471,30 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
             }
         });
         findViewById(R.id.imageView22).setOnClickListener(noInternetOnClick);
+        int[] extraOnlineHomeIds = new int[]{
+                R.id.menuMailBtn,
+                R.id.menuDiamondPlusBtn,
+                R.id.menuCoinPlusBtn,
+                R.id.menuFreeChestBtn,
+                R.id.menuHelpBtn,
+                R.id.imageView17,
+                R.id.imageView143,
+                R.id.navEventTab,
+                R.id.navAddaTab,
+                R.id.navInventoryTab,
+                R.id.navSocialTab
+        };
+        for (int viewId : extraOnlineHomeIds) {
+            View btn = findViewById(viewId);
+            if (btn != null) {
+                btn.setOnTouchListener(clickEffect);
+                btn.setOnClickListener(noInternetOnClick);
+            }
+        }
+        View navHomeTab = findViewById(R.id.navHomeTab);
+        if (navHomeTab != null) {
+            navHomeTab.setOnClickListener(v -> giveClickSound());
+        }
 
         //setting listeners for views of statistics view
 
@@ -835,6 +860,7 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
                     }
                 } else {
                     giveClickSound();
+                    openedTeamUpDirectly = false;
                     pnpteamuplayout.setVisibility(View.VISIBLE);
                     if(tokenNormal) {
                         t2t1p1.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.bluepiece, null));
@@ -1612,7 +1638,11 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
             @Override
             public void onClick(View view) {
                 pnpteamuplayout.setVisibility(View.GONE);
-                passnplaylayout.setVisibility(View.VISIBLE);
+                if (openedTeamUpDirectly) {
+                    openedTeamUpDirectly = false;
+                } else {
+                    passnplaylayout.setVisibility(View.VISIBLE);
+                }
             }
         });
 
@@ -2032,6 +2062,7 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
         profiletop = findViewById(R.id.imageView19); // 18 -> bg
         usernamehomescreen = findViewById(R.id.textView4);
         playonline = findViewById(R.id.imageView8);
+        teamUpBtn = findViewById(R.id.menuTeamUpBtn);
         playwithfriends = findViewById(R.id.imageView9);
         computer = findViewById(R.id.imageView4);
         passnplay = findViewById(R.id.imageView5);
