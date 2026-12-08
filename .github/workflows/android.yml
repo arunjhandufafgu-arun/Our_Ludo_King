@@ -131,6 +131,15 @@ jobs:
         )
 
         # 2. Check and auto-restore any missing referenced drawables or raw files from git history
+        FORBIDDEN_RESTORES = {"innercircle"}
+        for stale_path in (
+            "app/src/main/res/drawable/innercircle.png",
+            "app/src/main/res/drawable/token_inner_ring.xml",
+        ):
+            if os.path.isfile(stale_path):
+                os.remove(stale_path)
+                dup_removed += 1
+
         restored = []
         fallback_created = []
         for rtype, subdirs, primary_dir in [
@@ -147,6 +156,8 @@ jobs:
                             have.add(os.path.splitext(fn)[0])
             refs = collect_refs(rtype)
             for name in sorted(refs - have):
+                if rtype == "drawable" and name in FORBIDDEN_RESTORES:
+                    continue
                 restored_path = restore_from_git("drawable-nodpi", name) if rtype == "drawable" else None
                 if not restored_path:
                     restored_path = restore_from_git(primary_dir, name)
