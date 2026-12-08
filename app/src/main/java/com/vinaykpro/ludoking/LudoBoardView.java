@@ -18,16 +18,14 @@ import androidx.appcompat.widget.AppCompatImageView;
  * squares, and exact 0/90/180/270 rotation alignment with track coordinates and Team A/B badges.
  */
 public class LudoBoardView extends AppCompatImageView {
-    public static final int COLOR_GREEN = Color.parseColor("#00A248");
-    public static final int COLOR_YELLOW = Color.parseColor("#FFDD16");
-    public static final int COLOR_RED = Color.parseColor("#EA1C24");
-    public static final int COLOR_BLUE = Color.parseColor("#28ADFE");
+    public static final int COLOR_GREEN = Color.parseColor("#009D48");
+    public static final int COLOR_YELLOW = Color.parseColor("#FFDD0A");
+    public static final int COLOR_RED = Color.parseColor("#EB1C24");
+    public static final int COLOR_BLUE = Color.parseColor("#26AAF6");
 
-    private static final int COLOR_GRID_LINE = Color.parseColor("#8A8A8A");
-    private static final int COLOR_YARD_DIVIDER = Color.parseColor("#545454");
-    private static final int COLOR_WHITE_BOX_BORDER = Color.parseColor("#38000000");
-    private static final int COLOR_CENTER_LINE = Color.parseColor("#4A4A4A");
-    private static final int COLOR_OUTER_BORDER = Color.parseColor("#383838");
+    private static final int COLOR_GRID_LINE = Color.parseColor("#8C8C8C");
+    private static final int COLOR_WHITE_BOX_BORDER = Color.parseColor("#30000000");
+    private static final int COLOR_OUTER_BORDER = Color.parseColor("#585858");
     private static final int COLOR_SAFE_STAR_STROKE = Color.parseColor("#6E6E6E");
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -87,9 +85,8 @@ public class LudoBoardView extends AppCompatImageView {
 
         float cell = size / 15f;
         float yardSize = cell * 6f;
-        float gridStroke = Math.max(1.0f, size / 600f);
-        float dividerStroke = Math.max(1.2f, size / 480f);
-        float outerStroke = Math.max(1.4f, size / 420f);
+        float gridStroke = Math.max(1.0f, size / 620f);
+        float outerStroke = Math.max(1.2f, size / 500f);
 
         // 1. Crisp pure white full-board base
         fillPaint.setColor(Color.WHITE);
@@ -146,14 +143,14 @@ public class LudoBoardView extends AppCompatImageView {
             canvas.drawLine(x, yardSize, x, cell * 9f, strokePaint);
         }
 
-        // 4. Four corner 6x6 yards with exact 18% frame, 64% white box, and clean solid home circles
-        drawYard(canvas, 0f, 0f, yardSize, COLOR_GREEN, dividerStroke);
-        drawYard(canvas, cell * 9f, 0f, yardSize, COLOR_YELLOW, dividerStroke);
-        drawYard(canvas, 0f, cell * 9f, yardSize, COLOR_RED, dividerStroke);
-        drawYard(canvas, cell * 9f, cell * 9f, yardSize, COLOR_BLUE, dividerStroke);
+        // 4. Four corner 6x6 yards with exact 18% frame, 64% white box, and pure borderless solid home circles
+        drawYard(canvas, 0f, 0f, yardSize, COLOR_GREEN, gridStroke);
+        drawYard(canvas, cell * 9f, 0f, yardSize, COLOR_YELLOW, gridStroke);
+        drawYard(canvas, 0f, cell * 9f, yardSize, COLOR_RED, gridStroke);
+        drawYard(canvas, cell * 9f, cell * 9f, yardSize, COLOR_BLUE, gridStroke);
 
-        // 5. Center 3x3 home finish triangles (Green left, Yellow top, Blue right, Red bottom)
-        drawCenterTriangles(canvas, cell * 6f, cell * 6f, cell * 3f, dividerStroke);
+        // 5. Seamless borderless center 3x3 home finish triangles (merge cleanly into the 4 home lanes)
+        drawCenterTriangles(canvas, cell * 6f, cell * 6f, cell * 3f, gridStroke);
 
         // 6. Authentic Ludo King classic safe stars exclusively on the 4 white safe squares,
         //    counter-rotated against board rotation so every star always stands perfectly upright
@@ -165,11 +162,11 @@ public class LudoBoardView extends AppCompatImageView {
 
         // 7. Authentic sleek Ludo King chevron home-entry arrows
         drawEntryArrow(canvas, 0, 7, cell, 0f, COLOR_GREEN);
-        drawEntryArrow(canvas, 7, 0, cell, 90f, Color.parseColor("#E8B200"));
+        drawEntryArrow(canvas, 7, 0, cell, 90f, Color.parseColor("#E6B800"));
         drawEntryArrow(canvas, 14, 7, cell, 180f, COLOR_BLUE);
         drawEntryArrow(canvas, 7, 14, cell, 270f, COLOR_RED);
 
-        // 8. Clean perimeter border framing the full 15x15 board
+        // 8. Subtle clean perimeter border framing the full 15x15 board
         strokePaint.setColor(COLOR_OUTER_BORDER);
         strokePaint.setStrokeWidth(outerStroke);
         float half = outerStroke * 0.5f;
@@ -181,13 +178,9 @@ public class LudoBoardView extends AppCompatImageView {
         canvas.drawRect(col * cell, row * cell, (col + 1) * cell, (row + 1) * cell, fillPaint);
     }
 
-    private void drawYard(Canvas canvas, float left, float top, float yardSize, int color, float borderStroke) {
+    private void drawYard(Canvas canvas, float left, float top, float yardSize, int color, float gridStroke) {
         fillPaint.setColor(color);
         canvas.drawRect(left, top, left + yardSize, top + yardSize, fillPaint);
-
-        strokePaint.setColor(COLOR_YARD_DIVIDER);
-        strokePaint.setStrokeWidth(borderStroke);
-        canvas.drawRect(left, top, left + yardSize, top + yardSize, strokePaint);
 
         float inset = yardSize * 0.18f;
         float boxSize = yardSize * 0.64f;
@@ -196,42 +189,37 @@ public class LudoBoardView extends AppCompatImageView {
         fillPaint.setColor(Color.WHITE);
         canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, fillPaint);
         strokePaint.setColor(COLOR_WHITE_BOX_BORDER);
-        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.85f));
+        strokePaint.setStrokeWidth(Math.max(1.0f, gridStroke * 0.85f));
         canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, strokePaint);
 
-        float circleRadius = boxSize * 0.134f;
+        float circleRadius = boxSize * 0.142f;
         float nearOffset = boxSize * 0.245f;
         float farOffset = boxSize * (1f - 0.245f);
         float[] cx = {boxLeft + nearOffset, boxLeft + farOffset};
         float[] cy = {boxTop + nearOffset, boxTop + farOffset};
 
         fillPaint.setColor(color);
-        strokePaint.setColor(Color.parseColor("#18000000"));
-        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.65f));
         for (float yPos : cy) {
             for (float xPos : cx) {
                 canvas.drawCircle(xPos, yPos, circleRadius, fillPaint);
-                canvas.drawCircle(xPos, yPos, circleRadius - (strokePaint.getStrokeWidth() * 0.5f), strokePaint);
             }
         }
     }
 
-    private void drawCenterTriangles(Canvas canvas, float left, float top, float size, float strokeWidth) {
-        float right = left + size;
-        float bottom = top + size;
+    private void drawCenterTriangles(Canvas canvas, float left, float top, float size, float gridStroke) {
+        // Overlap half a pixel to cover the grid seam so each home-stretch lane flows seamlessly into its triangle
+        float pad = Math.max(0.6f, gridStroke * 0.55f);
+        float l = left - pad;
+        float t = top - pad;
+        float r = left + size + pad;
+        float b = top + size + pad;
         float cx = left + size * 0.5f;
         float cy = top + size * 0.5f;
 
-        drawTriangle(canvas, left, top, left, bottom, cx, cy, COLOR_GREEN);
-        drawTriangle(canvas, left, top, right, top, cx, cy, COLOR_YELLOW);
-        drawTriangle(canvas, right, top, right, bottom, cx, cy, COLOR_BLUE);
-        drawTriangle(canvas, left, bottom, right, bottom, cx, cy, COLOR_RED);
-
-        strokePaint.setColor(COLOR_CENTER_LINE);
-        strokePaint.setStrokeWidth(strokeWidth);
-        canvas.drawRect(left, top, right, bottom, strokePaint);
-        canvas.drawLine(left, top, right, bottom, strokePaint);
-        canvas.drawLine(right, top, left, bottom, strokePaint);
+        drawTriangle(canvas, l, t, l, b, cx, cy, COLOR_GREEN);
+        drawTriangle(canvas, l, t, r, t, cx, cy, COLOR_YELLOW);
+        drawTriangle(canvas, r, t, r, b, cx, cy, COLOR_BLUE);
+        drawTriangle(canvas, l, b, r, b, cx, cy, COLOR_RED);
     }
 
     private void drawTriangle(Canvas canvas, float x1, float y1, float x2, float y2, float x3, float y3, int color) {

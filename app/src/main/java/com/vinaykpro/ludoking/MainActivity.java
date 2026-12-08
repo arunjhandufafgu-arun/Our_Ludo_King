@@ -354,18 +354,19 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            // Exact reference video unlock: direct 175ms straight-line zip from yard to start square
+            // Exact reference video unlock: direct 160ms straight-line zip from yard to start square
             ValueAnimator unlockAnimator = ValueAnimator.ofFloat(0f, 1f);
-            unlockAnimator.setDuration(175);
-            unlockAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.15f));
+            unlockAnimator.setDuration(160);
+            unlockAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.10f));
             unlockAnimator.addUpdateListener(animation -> {
                 float t = (float) animation.getAnimatedValue();
                 float microLift = (float) Math.sin(Math.PI * t);
                 piece.setTranslationX(startX + (targetX - startX) * t);
                 piece.setTranslationY(startY + (targetY - startY) * t);
-                float scale = 1.0f + (0.05f * microLift);
+                float scale = 1.0f + (0.06f * microLift);
                 piece.setScaleX(scale);
                 piece.setScaleY(scale);
+                piece.setAlpha(t < 0.28f ? (0.84f + 0.16f * (t / 0.28f)) : 1.0f);
             });
             unlockAnimator.addListener(new AnimatorListenerAdapter() {
                 private boolean finished = false;
@@ -379,6 +380,7 @@ public class MainActivity extends AppCompatActivity {
                     piece.setTranslationY(targetY);
                     piece.setScaleX(1.0f);
                     piece.setScaleY(1.0f);
+                    piece.setAlpha(1.0f);
                     restoreNormalElevation();
                     checkAdjustments(currBlock);
                 }
@@ -576,22 +578,27 @@ public class MainActivity extends AppCompatActivity {
             final float hopStartY = piece.getTranslationY();
             final float hopTargetX = x[currBlock] + pushXForPieces;
             final float hopTargetY = y[currBlock] - pushYForPieces;
-            final float hopArcPx = blockSize * 0.28f;
+            final float hopArcPx = blockSize * 0.30f;
 
             piece.animate().cancel();
             ViewCompat.setElevation(piece, 130f);
             piece.bringToFront();
 
-            // Exact reference video snappy 124ms parabolic hop with 1.38x mid-air pop
+            // Fire glowing step orb immediately on departure square as token lifts off (matches reference video trail)
+            if (departureBlock >= 0 && departureBlock < x.length) {
+                showStep(n, this.colour, x[departureBlock], y[departureBlock]);
+            }
+
+            // Exact reference video snappy 132ms parabolic hop with 1.40x mid-air pop
             ValueAnimator stepHopAnimator = ValueAnimator.ofFloat(0f, 1f);
-            stepHopAnimator.setDuration(124);
+            stepHopAnimator.setDuration(132);
             stepHopAnimator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
             stepHopAnimator.addUpdateListener(animation -> {
                 float t = (float) animation.getAnimatedValue();
                 float lift = (float) Math.sin(Math.PI * t);
                 piece.setTranslationX(hopStartX + (hopTargetX - hopStartX) * t);
                 piece.setTranslationY(hopStartY + (hopTargetY - hopStartY) * t - (hopArcPx * lift));
-                float scale = 1.0f + (0.38f * lift);
+                float scale = 1.0f + (0.40f * lift);
                 piece.setScaleX(scale);
                 piece.setScaleY(scale);
             });
@@ -607,9 +614,6 @@ public class MainActivity extends AppCompatActivity {
             stepHopAnimator.start();
 
             globalHandler.postDelayed(() -> {
-                if (departureBlock >= 0 && departureBlock < x.length) {
-                    showStep(n, this.colour, x[departureBlock], y[departureBlock]);
-                }
                 if(n>1) {
                     numberOfSteps++;
                     move(n - 1);
@@ -868,7 +872,7 @@ public class MainActivity extends AppCompatActivity {
                         switchPlayers();
                     }
                 }
-            }, 128);
+            }, 136);
         }
 
 
@@ -2206,14 +2210,14 @@ public class MainActivity extends AppCompatActivity {
             this.diceImgView = diceImgView;
             this.numberOfPlayers = nop;
             diceAnimationDrawable = new AnimationDrawable();
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0001,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0002,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0003,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0004,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0005,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0006,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0007,null),38);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0008,null),38);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0001,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0002,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0003,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0004,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0005,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0006,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0007,null),32);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0008,null),32);
 
             tLeftLayout = findViewById(R.id.tleftdicebg);
             tRightLayout = findViewById(R.id.trightdicebg);
@@ -2425,7 +2429,7 @@ public class MainActivity extends AppCompatActivity {
             diceAnimationDrawable.stop();
             diceAnimationDrawable.selectDrawable(0);
             mainDiceImageView.setImageDrawable(diceAnimationDrawable);
-            ViewCompat.setElevation(mainDiceImageView, 24f);
+            ViewCompat.setElevation(mainDiceImageView, 48f);
             mainDiceImageView.bringToFront();
             diceAnimationDrawable.setOneShot(true);
             diceAnimationDrawable.start();
@@ -2735,7 +2739,7 @@ public class MainActivity extends AppCompatActivity {
                     }
             };
             diceHandler.removeCallbacks(rollFinishRunnable);
-            diceHandler.postDelayed(rollFinishRunnable, 304);
+            diceHandler.postDelayed(rollFinishRunnable, 256);
         }
     }
 
@@ -2922,10 +2926,10 @@ public class MainActivity extends AppCompatActivity {
         isDiceMovableExtraChance = false;
         float total = onePercentWidth * 40;
         float homeCircleWidth = (float) ((total * 0.64) * 0.25);
-        int pinWidthPx = Math.max(24, Math.round((float) pxWidth * 0.0665f));
+        int pinWidthPx = Math.max(24, Math.round((float) pxWidth * 0.0680f));
         int pinHeightPx = Math.max(32, Math.round(pinWidthPx * (106f / 80f)));
-        int ringSizePx = Math.max(18, Math.round((float) pxWidth * 0.0555f));
-        int ringCenterYPx = Math.round(pinHeightPx * 0.920f);
+        int ringSizePx = Math.max(18, Math.round((float) pxWidth * 0.0565f));
+        int ringCenterYPx = Math.round(pinHeightPx * 0.915f);
         int ringTopMarginPx = Math.max(0, ringCenterYPx - (ringSizePx / 2));
         int containerWidthPx = Math.max(pinWidthPx, ringSizePx + Math.round((float) pxWidth * 0.008f));
         int containerHeightPx = ringTopMarginPx + ringSizePx + Math.max(2, Math.round((float) pxWidth * 0.004f));
@@ -4399,16 +4403,17 @@ public class MainActivity extends AppCompatActivity {
     private AnimatorSet createAnimatorSet(View view) {
         AnimatorSet animatorSet = new AnimatorSet();
 
-        float initialScale = 0.18f;
-        float finalScale = 0.90f;
+        float initialScale = 0.16f;
+        float finalScale = 0.88f;
 
         PropertyValuesHolder scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, initialScale, finalScale);
         PropertyValuesHolder scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, initialScale, finalScale);
         ObjectAnimator scaleAnimator = ObjectAnimator.ofPropertyValuesHolder(view, scaleX, scaleY);
-        scaleAnimator.setDuration(220);
+        scaleAnimator.setDuration(230);
+        scaleAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.2f));
 
-        ObjectAnimator alphaAnimator = ObjectAnimator.ofFloat(view, View.ALPHA, 0.95f, 0.0f);
-        alphaAnimator.setDuration(270);
+        ObjectAnimator alphaAnimator = ObjectAnimator.ofFloat(view, View.ALPHA, 0.96f, 0.0f);
+        alphaAnimator.setDuration(320);
 
         animatorSet.playTogether(scaleAnimator, alphaAnimator);
 
