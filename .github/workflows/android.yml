@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
     - uses: actions/checkout@v4
@@ -201,8 +203,45 @@ jobs:
     - name: Build with Gradle
       run: ./gradlew testDebugUnitTest assembleDebug -x lint -x lintDebug -x lintAnalyzeDebug --no-daemon
 
-    - name: Upload Debug APK
+    - name: Verify APK integrity and prepare clean output
+      run: |
+        APK="app/build/outputs/apk/debug/app-debug.apk"
+        test -s "$APK"
+        unzip -t "$APK" >/dev/null
+        SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        BUILD_TOOLS=$(ls -d "$SDK_DIR/build-tools/"* | sort -V | tail -n 1)
+        "$BUILD_TOOLS/zipalign" -c 4 "$APK"
+        "$BUILD_TOOLS/apksigner" verify --min-sdk-version 21 "$APK"
+        cp -f "$APK" LudoKing-debug.apk
+        ls -lh LudoKing-debug.apk
+
+    - name: Upload Debug APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: app/build/outputs/apk/debug/app-debug.apk
+        path: LudoKing-debug.apk
+        compression-level: 0
+        if-no-files-found: error
+
+    - name: Publish Direct APK Download (No Unzip Needed)
+      if: github.event_name != 'pull_request'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        if gh release view latest-debug >/dev/null 2>&1; then
+          gh release upload latest-debug LudoKing-debug.apk --clobber
+        else
+          gh release create latest-debug LudoKing-debug.apk \
+            --title "Latest Debug APK" \
+            --notes "Direct Android APK download (no unzip needed). Automatically updated by Android CI." \
+            --prerelease
+        fi
+        DIRECT_URL="https://github.com/${{ github.repository }}/releases/download/latest-debug/LudoKing-debug.apk"
+        {
+          echo "## Direct Android APK Download (No Unzip Needed)"
+          echo ""
+          echo "Tap the link below on your Android phone to download and install directly without unzipping:"
+          echo ""
+          echo "**[Download LudoKing-debug.apk](${DIRECT_URL})**"
+        } >> "$GITHUB_STEP_SUMMARY"
+
