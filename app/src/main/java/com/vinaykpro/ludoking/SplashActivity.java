@@ -33,24 +33,15 @@ public class SplashActivity extends AppCompatActivity {
         splashImage = findViewById(R.id.splashImage);
         loadSplashDrawable(R.drawable.intro1);
 
-        long firstDelay = (long) Math.floor(Math.random() * 1200) + 1200;
-        long secondDelay = (long) Math.floor(Math.random() * 1500) + 1800;
-
         splashHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
-            loadSplashDrawable(R.drawable.intro2);
-            splashHandler.postDelayed(() -> {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                clearSplashImage();
-                Intent i = new Intent(SplashActivity.this, HomeActivity.class);
-                startActivity(i);
-                finish();
-            }, secondDelay);
-        }, firstDelay);
+            Intent i = new Intent(SplashActivity.this, HomeActivity.class);
+            startActivity(i);
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            finish();
+        }, 1400);
     }
 
     private void loadSplashDrawable(int drawableResId) {

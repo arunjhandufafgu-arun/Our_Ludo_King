@@ -15,51 +15,41 @@ import static org.junit.Assert.assertTrue;
 public class DiceLogicTest {
 
     @Test
-    public void fourInstantTaps_locksFirstWinnerColorAndNeverChangesAfterward() {
-        assertEquals(4, MainActivity.RAPID_TAP_THRESHOLD);
+    public void fiveInstantTaps_locksFirstWinnerColorAndNeverChangesAfterward() {
+        assertEquals(5, MainActivity.RAPID_TAP_THRESHOLD);
 
         int tapCount = 0;
         long lastTapTime = 0L;
         String lastColor = null;
         String lockedWinner = null;
 
-        // Player Red taps 4 times instantly (1000ms, 1200ms, 1400ms, 1600ms)
-        // Taps 1, 2, and 3 must NOT lock yet
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1000L);
-        lastColor = "red";
-        lastTapTime = 1000L;
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-        assertNull(lockedWinner);
+        // Player Red taps 5 times instantly (1000ms, 1180ms, 1360ms, 1540ms, 1720ms)
+        // Taps 1, 2, 3, and 4 must NOT lock yet
+        long[] redTimes = {1000L, 1180L, 1360L, 1540L};
+        for (int i = 0; i < redTimes.length; i++) {
+            tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, redTimes[i]);
+            lastColor = "red";
+            lastTapTime = redTimes[i];
+            assertEquals(i + 1, tapCount);
+            lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
+            assertNull(lockedWinner);
+        }
 
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1200L);
-        lastTapTime = 1200L;
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-        assertNull(lockedWinner);
-
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1400L);
-        lastTapTime = 1400L;
-        assertEquals(3, tapCount);
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-        assertNull(lockedWinner);
-
-        // 4th instant tap locks "red"
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1600L);
-        lastTapTime = 1600L;
-        assertEquals(4, tapCount);
+        // 5th instant tap locks "red"
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1720L);
+        lastTapTime = 1720L;
+        assertEquals(5, tapCount);
         lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
         assertEquals("red", lockedWinner);
 
-        // Another player (Blue) later taps 4 times rapidly — lockedWinner must remain "red"
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2500L);
-        lastColor = "blue";
-        lastTapTime = 2500L;
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2650L);
-        lastTapTime = 2650L;
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2800L);
-        lastTapTime = 2800L;
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2950L);
-        lastTapTime = 2950L;
-        assertEquals(4, tapCount);
+        // Another player (Blue) later taps 5 times rapidly — lockedWinner must remain "red"
+        long[] blueTimes = {2500L, 2650L, 2800L, 2950L, 3100L};
+        for (long t : blueTimes) {
+            tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, t);
+            lastColor = "blue";
+            lastTapTime = t;
+        }
+        assertEquals(5, tapCount);
         lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, "blue", tapCount, false);
         assertEquals("red", lockedWinner);
 
@@ -76,10 +66,10 @@ public class DiceLogicTest {
             assertNull(slowLocked);
         }
 
-        // Bots can never lock a winner even with 4 rapid taps
-        assertNull(MainActivity.tryLockWinnerColor(null, "green", 4, true));
+        // Bots can never lock a winner even with 5 rapid taps
+        assertNull(MainActivity.tryLockWinnerColor(null, "green", 5, true));
 
-        // Burst attribution keeps human color if 4th instant tap lands right as roll ends and turn switches to bot
+        // Burst attribution keeps human color if 5th instant tap lands right as roll ends and turn switches to bot
         assertEquals("blue", MainActivity.resolveRapidDiceTapColor(
                 false, "blue", "green", "blue", 1450L, 1700L, true
         ));
@@ -90,11 +80,12 @@ public class DiceLogicTest {
     }
 
     @Test
-    public void fourTaps_doesNotForceSixDirectly() {
+    public void fiveTaps_doesNotForceSixDirectly() {
         assertFalse(MainActivity.shouldForceSix(3));
         assertFalse(MainActivity.shouldForceSix(4));
+        assertFalse(MainActivity.shouldForceSix(5));
         for (int roll = 1; roll <= 5; roll++) {
-            assertEquals(roll, MainActivity.resolveDiceValue(roll, false, false, 4));
+            assertEquals(roll, MainActivity.resolveDiceValue(roll, false, false, 5));
         }
     }
 
@@ -771,7 +762,7 @@ public class DiceLogicTest {
     }
 
     @Test
-    public void classicStarSystemAndStrictFourTapWinnerLockImmutability() throws Exception {
+    public void classicStarSystemAndStrictFiveTapWinnerLockImmutability() throws Exception {
         // 1. Verify authentic Ludo King classic 4-star system on the 4 white safe squares only (no stars on colored start squares)
         java.nio.file.Path boardViewPath = java.nio.file.Paths.get("src/main/java/com/vinaykpro/ludoking/LudoBoardView.java");
         String boardSrc = new String(java.nio.file.Files.readAllBytes(boardViewPath), java.nio.charset.StandardCharsets.UTF_8);
@@ -783,17 +774,20 @@ public class DiceLogicTest {
                 false, "blue", "red", "blue", 1450L, 1650L, false
         ));
 
-        // 3. Verify strict write-once lock: after first 4-tapper locks, no other color can ever change it
+        // 3. Verify strict write-once lock: 4 taps do not lock yet; 5th tap locks permanently and no other color can ever change it
         String locked = null;
         int taps = 0;
         long lastT = 0L;
         String lastC = null;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             long t = 5000L + i * 120L;
             taps = MainActivity.updateColorRapidTapCount(taps, lastC, "green", lastT, t);
             lastC = "green";
             lastT = t;
             locked = MainActivity.tryLockWinnerColor(locked, "green", taps, false);
+            if (i < 4) {
+                assertNull("Must not lock before 5th tap", locked);
+            }
         }
         assertEquals("green", locked);
 
@@ -805,9 +799,36 @@ public class DiceLogicTest {
                 lastC = challenger;
                 lastT = t;
                 locked = MainActivity.tryLockWinnerColor(locked, challenger, taps, false);
-                assertEquals("Locked winner must NEVER change once set by the first 4-tapper", "green", locked);
+                assertEquals("Locked winner must NEVER change once set by the first 5-tapper", "green", locked);
             }
         }
+    }
+
+    @Test
+    public void greenTopRightDicePad_mapsAndTriggersRollReliably() {
+        final int tlBg = 101, tlIcon = 102;
+        final int trBg = 201, trIcon = 202;
+        final int blBg = 301, blIcon = 302;
+        final int brBg = 401, brIcon = 402;
+
+        // Corner view ID mapping (position 2 = Green top-right dice pad)
+        assertEquals(1, MainActivity.resolveCornerPositionForViewId(tlBg, tlBg, tlIcon, trBg, trIcon, blBg, blIcon, brBg, brIcon));
+        assertEquals(2, MainActivity.resolveCornerPositionForViewId(trBg, tlBg, tlIcon, trBg, trIcon, blBg, blIcon, brBg, brIcon));
+        assertEquals(2, MainActivity.resolveCornerPositionForViewId(trIcon, tlBg, tlIcon, trBg, trIcon, blBg, blIcon, brBg, brIcon));
+        assertEquals(3, MainActivity.resolveCornerPositionForViewId(blBg, tlBg, tlIcon, trBg, trIcon, blBg, blIcon, brBg, brIcon));
+        assertEquals(4, MainActivity.resolveCornerPositionForViewId(brIcon, tlBg, tlIcon, trBg, trIcon, blBg, blIcon, brBg, brIcon));
+        assertEquals(-1, MainActivity.resolveCornerPositionForViewId(999, tlBg, tlIcon, trBg, trIcon, blBg, blIcon, brBg, brIcon));
+
+        // Green player active at top-right (position 2) -> tapping trightdicebg triggers roll
+        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, true, false, true));
+        // Extra chance after 6 / capture / home -> still triggers even if base flag is false
+        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, false, true, true));
+        // Wrong corner tapped while Green is active -> must not trigger
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(1, 2, "red", "green", false, false, true, false, true));
+        // Bot turn, already rolling, or dice hidden -> must not trigger
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", true, false, true, false, true));
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, true, true, false, true));
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, true, false, false));
     }
 }
 

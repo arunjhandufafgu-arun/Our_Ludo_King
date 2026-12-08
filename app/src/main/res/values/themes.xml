@@ -15,7 +15,16 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">#0E3278</item>
         <!-- Customize your theme here. -->
+    </style>
+
+    <style name="Theme.LudoKing.Splash" parent="Theme.LudoKing">
+        <item name="android:windowBackground">#0E3278</item>
+    </style>
+
+    <style name="Theme.LudoKing.Home" parent="Theme.LudoKing">
+        <item name="android:windowBackground">@drawable/menu_home_bg</item>
     </style>
 
     <style name="Theme.AppCompat.Light.NoActionBar.FullScreen" parent="@style/Theme.AppCompat.Light.NoActionBar">

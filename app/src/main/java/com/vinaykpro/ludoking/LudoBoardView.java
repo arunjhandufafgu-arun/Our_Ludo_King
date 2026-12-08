@@ -12,24 +12,27 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 
 /**
- * Pure native-resolution vector Canvas renderer for the authentic 15x15 Ludo King board.
- * Matches the exact base color orientation of ludofinalboard3 (TL=Green, TR=Yellow, BL=Red,
- * BR=Blue) so all 0/90/180/270 board rotations, track coordinates, home circles, YardBlinkOverlay,
- * and TeamBadgeView positions align to sub-pixel precision across every screen density.
+ * Pure native-resolution vector Canvas renderer for the authentic 15x15 Ludo King Classic board.
+ * Matches exact Ludo King RGB colors, soft-gray grid lines, clean borderless colored home circles,
+ * sleek chevron entry arrows, upright counter-rotated 5-pointed safe stars on the 4 white safe
+ * squares, and exact 0/90/180/270 rotation alignment with track coordinates and Team A/B badges.
  */
 public class LudoBoardView extends AppCompatImageView {
-    public static final int COLOR_GREEN = Color.parseColor("#00A348");
-    public static final int COLOR_YELLOW = Color.parseColor("#FFDE17");
+    public static final int COLOR_GREEN = Color.parseColor("#00A248");
+    public static final int COLOR_YELLOW = Color.parseColor("#FFDD16");
     public static final int COLOR_RED = Color.parseColor("#EA1C24");
-    public static final int COLOR_BLUE = Color.parseColor("#29ADFF");
+    public static final int COLOR_BLUE = Color.parseColor("#28ADFE");
 
-    private static final int COLOR_GRID_LINE = Color.parseColor("#3B3B3B");
-    private static final int COLOR_DARK_BORDER = Color.parseColor("#222222");
-    private static final int COLOR_WHITE_STAR_FILL = Color.parseColor("#F5F5F5");
-    private static final int COLOR_WHITE_STAR_STROKE = Color.parseColor("#555555");
+    private static final int COLOR_GRID_LINE = Color.parseColor("#8A8A8A");
+    private static final int COLOR_YARD_DIVIDER = Color.parseColor("#545454");
+    private static final int COLOR_WHITE_BOX_BORDER = Color.parseColor("#38000000");
+    private static final int COLOR_CENTER_LINE = Color.parseColor("#4A4A4A");
+    private static final int COLOR_OUTER_BORDER = Color.parseColor("#383838");
+    private static final int COLOR_SAFE_STAR_STROKE = Color.parseColor("#6E6E6E");
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint starFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint starStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path sharedPath = new Path();
@@ -55,10 +58,22 @@ public class LudoBoardView extends AppCompatImageView {
         strokePaint.setStrokeJoin(Paint.Join.MITER);
         strokePaint.setStrokeCap(Paint.Cap.SQUARE);
 
+        arrowPaint.setStyle(Paint.Style.STROKE);
+        arrowPaint.setStrokeJoin(Paint.Join.ROUND);
+        arrowPaint.setStrokeCap(Paint.Cap.ROUND);
+
         starFillPaint.setStyle(Paint.Style.FILL);
         starStrokePaint.setStyle(Paint.Style.STROKE);
         starStrokePaint.setStrokeJoin(Paint.Join.ROUND);
         starStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    @Override
+    public void setRotation(float rotation) {
+        if (getRotation() != rotation) {
+            super.setRotation(rotation);
+            invalidate();
+        }
     }
 
     @Override
@@ -72,42 +87,38 @@ public class LudoBoardView extends AppCompatImageView {
 
         float cell = size / 15f;
         float yardSize = cell * 6f;
-        float gridStroke = Math.max(1.0f, size / 520f);
-        float heavyStroke = Math.max(1.4f, size / 360f);
+        float gridStroke = Math.max(1.0f, size / 600f);
+        float dividerStroke = Math.max(1.2f, size / 480f);
+        float outerStroke = Math.max(1.4f, size / 420f);
 
         // 1. Crisp pure white full-board base
         fillPaint.setColor(Color.WHITE);
         canvas.drawRect(0f, 0f, size, size, fillPaint);
 
         // 2. Colored starting squares & 5-cell home-stretch lanes (exact 15x15 geometry)
-        // Green (TL yard): start (1, 6), home lane (1..5, 7)
         fillCell(canvas, 1, 6, cell, COLOR_GREEN);
         for (int c = 1; c <= 5; c++) {
             fillCell(canvas, c, 7, cell, COLOR_GREEN);
         }
 
-        // Yellow (TR yard): start (8, 1), home lane (7, 1..5)
         fillCell(canvas, 8, 1, cell, COLOR_YELLOW);
         for (int r = 1; r <= 5; r++) {
             fillCell(canvas, 7, r, cell, COLOR_YELLOW);
         }
 
-        // Blue (BR yard): start (13, 8), home lane (9..13, 7)
         fillCell(canvas, 13, 8, cell, COLOR_BLUE);
         for (int c = 9; c <= 13; c++) {
             fillCell(canvas, c, 7, cell, COLOR_BLUE);
         }
 
-        // Red (BL yard): start (6, 13), home lane (7, 9..13)
         fillCell(canvas, 6, 13, cell, COLOR_RED);
         for (int r = 9; r <= 13; r++) {
             fillCell(canvas, 7, r, cell, COLOR_RED);
         }
 
-        // 3. Crisp 15x15 track grid lines on all 4 arms
+        // 3. Clean soft-gray 15x15 track grid lines on all 4 arms
         strokePaint.setColor(COLOR_GRID_LINE);
         strokePaint.setStrokeWidth(gridStroke);
-        // Top arm (cols 6..9, rows 0..6) & Bottom arm (cols 6..9, rows 9..15)
         for (int c = 6; c <= 9; c++) {
             float x = c * cell;
             canvas.drawLine(x, 0f, x, yardSize, strokePaint);
@@ -121,7 +132,6 @@ public class LudoBoardView extends AppCompatImageView {
             float y = r * cell;
             canvas.drawLine(yardSize, y, cell * 9f, y, strokePaint);
         }
-        // Left arm (cols 0..6, rows 6..9) & Right arm (cols 9..15, rows 6..9)
         for (int r = 6; r <= 9; r++) {
             float y = r * cell;
             canvas.drawLine(0f, y, yardSize, y, strokePaint);
@@ -136,33 +146,33 @@ public class LudoBoardView extends AppCompatImageView {
             canvas.drawLine(x, yardSize, x, cell * 9f, strokePaint);
         }
 
-        // 4. Four corner 6x6 yards with exact 18% frame, 64% white box, and 4 home circles
-        drawYard(canvas, 0f, 0f, yardSize, COLOR_GREEN, gridStroke);
-        drawYard(canvas, cell * 9f, 0f, yardSize, COLOR_YELLOW, gridStroke);
-        drawYard(canvas, 0f, cell * 9f, yardSize, COLOR_RED, gridStroke);
-        drawYard(canvas, cell * 9f, cell * 9f, yardSize, COLOR_BLUE, gridStroke);
+        // 4. Four corner 6x6 yards with exact 18% frame, 64% white box, and clean solid home circles
+        drawYard(canvas, 0f, 0f, yardSize, COLOR_GREEN, dividerStroke);
+        drawYard(canvas, cell * 9f, 0f, yardSize, COLOR_YELLOW, dividerStroke);
+        drawYard(canvas, 0f, cell * 9f, yardSize, COLOR_RED, dividerStroke);
+        drawYard(canvas, cell * 9f, cell * 9f, yardSize, COLOR_BLUE, dividerStroke);
 
         // 5. Center 3x3 home finish triangles (Green left, Yellow top, Blue right, Red bottom)
-        drawCenterTriangles(canvas, cell * 6f, cell * 6f, cell * 3f, heavyStroke);
+        drawCenterTriangles(canvas, cell * 6f, cell * 6f, cell * 3f, dividerStroke);
 
-        // 6. Authentic Ludo King classic safe stars on the 4 white safe squares
-        //    (the 4 colored start squares remain clean solid color, matching real Ludo King Classic)
-        float starStroke = Math.max(1.6f, cell * 0.058f);
-        drawStarInCell(canvas, 2, 8, cell, Color.WHITE, COLOR_WHITE_STAR_STROKE, starStroke);
-        drawStarInCell(canvas, 6, 2, cell, Color.WHITE, COLOR_WHITE_STAR_STROKE, starStroke);
-        drawStarInCell(canvas, 12, 6, cell, Color.WHITE, COLOR_WHITE_STAR_STROKE, starStroke);
-        drawStarInCell(canvas, 8, 12, cell, Color.WHITE, COLOR_WHITE_STAR_STROKE, starStroke);
+        // 6. Authentic Ludo King classic safe stars exclusively on the 4 white safe squares,
+        //    counter-rotated against board rotation so every star always stands perfectly upright
+        float starStroke = Math.max(1.4f, cell * 0.050f);
+        drawStarInCell(canvas, 2, 8, cell, Color.WHITE, COLOR_SAFE_STAR_STROKE, starStroke);
+        drawStarInCell(canvas, 6, 2, cell, Color.WHITE, COLOR_SAFE_STAR_STROKE, starStroke);
+        drawStarInCell(canvas, 12, 6, cell, Color.WHITE, COLOR_SAFE_STAR_STROKE, starStroke);
+        drawStarInCell(canvas, 8, 12, cell, Color.WHITE, COLOR_SAFE_STAR_STROKE, starStroke);
 
-        // 7. Authentic crisp geometric home-entry arrows
-        drawEntryArrow(canvas, 0, 7, cell, 0f, COLOR_GREEN);     // Right ->
-        drawEntryArrow(canvas, 7, 0, cell, 90f, COLOR_YELLOW);   // Down  v
-        drawEntryArrow(canvas, 14, 7, cell, 180f, COLOR_BLUE);   // Left  <-
-        drawEntryArrow(canvas, 7, 14, cell, 270f, COLOR_RED);    // Up    ^
+        // 7. Authentic sleek Ludo King chevron home-entry arrows
+        drawEntryArrow(canvas, 0, 7, cell, 0f, COLOR_GREEN);
+        drawEntryArrow(canvas, 7, 0, cell, 90f, Color.parseColor("#E8B200"));
+        drawEntryArrow(canvas, 14, 7, cell, 180f, COLOR_BLUE);
+        drawEntryArrow(canvas, 7, 14, cell, 270f, COLOR_RED);
 
-        // 8. Crisp dark outer perimeter border framing the full 15x15 board
-        strokePaint.setColor(COLOR_DARK_BORDER);
-        strokePaint.setStrokeWidth(heavyStroke);
-        float half = heavyStroke * 0.5f;
+        // 8. Clean perimeter border framing the full 15x15 board
+        strokePaint.setColor(COLOR_OUTER_BORDER);
+        strokePaint.setStrokeWidth(outerStroke);
+        float half = outerStroke * 0.5f;
         canvas.drawRect(half, half, size - half, size - half, strokePaint);
     }
 
@@ -172,41 +182,36 @@ public class LudoBoardView extends AppCompatImageView {
     }
 
     private void drawYard(Canvas canvas, float left, float top, float yardSize, int color, float borderStroke) {
-        // Outer colored yard square
         fillPaint.setColor(color);
         canvas.drawRect(left, top, left + yardSize, top + yardSize, fillPaint);
 
-        // Crisp border separating yard from track arms
-        strokePaint.setColor(COLOR_DARK_BORDER);
+        strokePaint.setColor(COLOR_YARD_DIVIDER);
         strokePaint.setStrokeWidth(borderStroke);
         canvas.drawRect(left, top, left + yardSize, top + yardSize, strokePaint);
 
-        // Exact 18%..82% inner pure white square (64% of yard, matching YardBlinkOverlayView & pos1..4)
         float inset = yardSize * 0.18f;
         float boxSize = yardSize * 0.64f;
         float boxLeft = left + inset;
         float boxTop = top + inset;
         fillPaint.setColor(Color.WHITE);
         canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, fillPaint);
-        strokePaint.setColor(COLOR_DARK_BORDER);
-        strokePaint.setStrokeWidth(borderStroke);
+        strokePaint.setColor(COLOR_WHITE_BOX_BORDER);
+        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.85f));
         canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, strokePaint);
 
-        // Four home circles centered identically to MainActivity pos1..pos4:
-        // top-left circle origin = box + 0.12*boxSize, diameter = 0.25*boxSize -> center = box + 0.245*boxSize
-        float circleRadius = boxSize * 0.125f;
+        float circleRadius = boxSize * 0.134f;
         float nearOffset = boxSize * 0.245f;
         float farOffset = boxSize * (1f - 0.245f);
         float[] cx = {boxLeft + nearOffset, boxLeft + farOffset};
         float[] cy = {boxTop + nearOffset, boxTop + farOffset};
 
         fillPaint.setColor(color);
-        strokePaint.setColor(COLOR_DARK_BORDER);
-        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.85f));
+        strokePaint.setColor(Color.parseColor("#18000000"));
+        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.65f));
         for (float yPos : cy) {
             for (float xPos : cx) {
                 canvas.drawCircle(xPos, yPos, circleRadius, fillPaint);
-                canvas.drawCircle(xPos, yPos, circleRadius, strokePaint);
+                canvas.drawCircle(xPos, yPos, circleRadius - (strokePaint.getStrokeWidth() * 0.5f), strokePaint);
             }
         }
     }
@@ -217,17 +222,12 @@ public class LudoBoardView extends AppCompatImageView {
         float cx = left + size * 0.5f;
         float cy = top + size * 0.5f;
 
-        // Left triangle (Green)
         drawTriangle(canvas, left, top, left, bottom, cx, cy, COLOR_GREEN);
-        // Top triangle (Yellow)
         drawTriangle(canvas, left, top, right, top, cx, cy, COLOR_YELLOW);
-        // Right triangle (Blue)
         drawTriangle(canvas, right, top, right, bottom, cx, cy, COLOR_BLUE);
-        // Bottom triangle (Red)
         drawTriangle(canvas, left, bottom, right, bottom, cx, cy, COLOR_RED);
 
-        // Crisp dark outline & diagonals
-        strokePaint.setColor(COLOR_DARK_BORDER);
+        strokePaint.setColor(COLOR_CENTER_LINE);
         strokePaint.setStrokeWidth(strokeWidth);
         canvas.drawRect(left, top, right, bottom, strokePaint);
         canvas.drawLine(left, top, right, bottom, strokePaint);
@@ -246,16 +246,20 @@ public class LudoBoardView extends AppCompatImageView {
 
     private void drawStarInCell(Canvas canvas, int col, int row, float cell, int fillColor, int strokeColor, float strokeWidth) {
         float cx = (col + 0.5f) * cell;
-        float cy = (row + 0.52f) * cell;
-        float outerR = cell * 0.40f;
+        float cy = (row + 0.5f) * cell;
+        float outerR = cell * 0.39f;
         float innerR = outerR * 0.40f;
 
+        canvas.save();
+        canvas.rotate(-getRotation(), cx, cy);
+
+        float starCenterY = cy + cell * 0.02f;
         sharedPath.reset();
         for (int i = 0; i < 10; i++) {
             double angleRad = Math.toRadians(-90.0 + i * 36.0);
             float r = (i % 2 == 0) ? outerR : innerR;
             float px = cx + (float) (Math.cos(angleRad) * r);
-            float py = cy + (float) (Math.sin(angleRad) * r);
+            float py = starCenterY + (float) (Math.sin(angleRad) * r);
             if (i == 0) {
                 sharedPath.moveTo(px, py);
             } else {
@@ -271,6 +275,7 @@ public class LudoBoardView extends AppCompatImageView {
         starStrokePaint.setColor(strokeColor);
         starStrokePaint.setStrokeWidth(strokeWidth);
         canvas.drawPath(sharedPath, starStrokePaint);
+        canvas.restore();
     }
 
     private void drawEntryArrow(Canvas canvas, int col, int row, float cell, float angleDeg, int color) {
@@ -280,26 +285,20 @@ public class LudoBoardView extends AppCompatImageView {
         canvas.save();
         canvas.rotate(angleDeg, cx, cy);
 
-        // Crisp filled right-pointing arrow centered inside cell
-        float shaftLeft = cx - cell * 0.32f;
-        float shaftRight = cx + cell * 0.04f;
-        float shaftHalfH = cell * 0.075f;
-        float headBaseX = cx + cell * 0.02f;
-        float headTipX = cx + cell * 0.34f;
-        float headHalfH = cell * 0.22f;
+        arrowPaint.setColor(color);
+        arrowPaint.setStrokeWidth(Math.max(1.5f, cell * 0.052f));
 
+        float tailX = cx - cell * 0.29f;
+        float tipX = cx + cell * 0.27f;
+        float headBackX = cx + cell * 0.08f;
+        float headHalfH = cell * 0.20f;
+
+        canvas.drawLine(tailX, cy, tipX, cy, arrowPaint);
         sharedPath.reset();
-        sharedPath.moveTo(shaftLeft, cy - shaftHalfH);
-        sharedPath.lineTo(headBaseX, cy - shaftHalfH);
-        sharedPath.lineTo(headBaseX, cy - headHalfH);
-        sharedPath.lineTo(headTipX, cy);
-        sharedPath.lineTo(headBaseX, cy + headHalfH);
-        sharedPath.lineTo(headBaseX, cy + shaftHalfH);
-        sharedPath.lineTo(shaftLeft, cy + shaftHalfH);
-        sharedPath.close();
-
-        fillPaint.setColor(color);
-        canvas.drawPath(sharedPath, fillPaint);
+        sharedPath.moveTo(headBackX, cy - headHalfH);
+        sharedPath.lineTo(tipX, cy);
+        sharedPath.lineTo(headBackX, cy + headHalfH);
+        canvas.drawPath(sharedPath, arrowPaint);
         canvas.restore();
     }
 }
