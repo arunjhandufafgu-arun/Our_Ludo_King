@@ -2127,6 +2127,7 @@ public class MainActivity extends AppCompatActivity {
     {
         ImageView diceImgView,tLeftImgColor,tRightImgColor,bLeftImgColor,bRightImgColor;
         AnimationDrawable diceAnimationDrawable;
+        ValueAnimator dicePopAnimator;
 
         Handler diceHandler;
         boolean isRolling, isDiceClickable;
@@ -2232,14 +2233,14 @@ public class MainActivity extends AppCompatActivity {
             this.diceImgView = diceImgView;
             this.numberOfPlayers = nop;
             diceAnimationDrawable = new AnimationDrawable();
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0001,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0002,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0003,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0004,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0005,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0006,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0007,null),50);
-            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0008,null),50);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0001,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0002,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0003,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0004,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0005,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0006,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0007,null),35);
+            diceAnimationDrawable.addFrame(ResourcesCompat.getDrawable(getResources(),R.drawable.dice0008,null),35);
 
             tLeftLayout = findViewById(R.id.tleftdicebg);
             tRightLayout = findViewById(R.id.trightdicebg);
@@ -2456,13 +2457,54 @@ public class MainActivity extends AppCompatActivity {
                     diceRollSound.start();
                 } catch (Exception ignored) {}
             }
+            if (dicePopAnimator != null) {
+                dicePopAnimator.cancel();
+            }
             diceAnimationDrawable.stop();
             diceAnimationDrawable.selectDrawable(0);
             mainDiceImageView.setImageDrawable(diceAnimationDrawable);
+            ViewCompat.setElevation(mainDiceImageView, 40f);
+            mainDiceImageView.bringToFront();
             diceAnimationDrawable.setOneShot(true);
             diceAnimationDrawable.start();
 
+            // Exact reference video 3D dice pop toward camera (1.0x -> 1.44x -> 1.0x with upward bounce)
+            final float liftPx = Math.max(8f, mainDiceImageView.getHeight() * 0.14f);
+            dicePopAnimator = ValueAnimator.ofFloat(0f, 1f);
+            dicePopAnimator.setDuration(275);
+            dicePopAnimator.setInterpolator(new LinearInterpolator());
+            dicePopAnimator.addUpdateListener(anim -> {
+                float t = (float) anim.getAnimatedValue();
+                float pop = (float) Math.sin(Math.PI * t);
+                float scale = 1.0f + (0.44f * pop);
+                mainDiceImageView.setScaleX(scale);
+                mainDiceImageView.setScaleY(scale);
+                mainDiceImageView.setTranslationY(-liftPx * pop);
+            });
+            dicePopAnimator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    mainDiceImageView.setScaleX(1.0f);
+                    mainDiceImageView.setScaleY(1.0f);
+                    mainDiceImageView.setTranslationY(0f);
+                }
+
+                @Override
+                public void onAnimationCancel(Animator animation) {
+                    mainDiceImageView.setScaleX(1.0f);
+                    mainDiceImageView.setScaleY(1.0f);
+                    mainDiceImageView.setTranslationY(0f);
+                }
+            });
+            dicePopAnimator.start();
+
             rollFinishRunnable = () -> {
+                if (dicePopAnimator != null && dicePopAnimator.isRunning()) {
+                    dicePopAnimator.cancel();
+                }
+                mainDiceImageView.setScaleX(1.0f);
+                mainDiceImageView.setScaleY(1.0f);
+                mainDiceImageView.setTranslationY(0f);
                 int x;
                 if(currentPlayerIndex==0) { x=players.size()-1; } else { x=currentPlayerIndex-1; }
                 Player currentPlayer = players.get(x);
@@ -2767,7 +2809,7 @@ public class MainActivity extends AppCompatActivity {
                     }
             };
             diceHandler.removeCallbacks(rollFinishRunnable);
-            diceHandler.postDelayed(rollFinishRunnable, 400);
+            diceHandler.postDelayed(rollFinishRunnable, 280);
         }
     }
 
