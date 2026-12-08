@@ -296,8 +296,8 @@ public class MainActivity extends AppCompatActivity {
                 pieceStandIcon.setImageResource(R.drawable.innercircle);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
-                readyRingYardScale = 1.05f;
-                readyRingTrackScale = 1.05f;
+                readyRingYardScale = 1.0f;
+                readyRingTrackScale = 1.0f;
                 readyToPick.setScaleX(readyRingYardScale);
                 readyToPick.setScaleY(readyRingYardScale);
             }
@@ -340,13 +340,16 @@ public class MainActivity extends AppCompatActivity {
                 d.favoredNeedsReopenAfterCut = false;
             }
 
+            final float startX = piece.getTranslationX();
+            final float startY = piece.getTranslationY();
             final float targetX = x[startPosition] + pushXForPieces;
             final float targetY = y[startPosition] - pushYForPieces;
+            final float arcLiftPx = blockSize * 0.24f;
 
             piece.animate().cancel();
             piece.setScaleX(1.0f);
             piece.setScaleY(1.0f);
-            ViewCompat.setElevation(piece, 120f);
+            ViewCompat.setElevation(piece, 140f);
             piece.bringToFront();
             if (normalPiece && pieceStandIcon != null) {
                 pieceStandIcon.setVisibility(View.VISIBLE);
@@ -364,49 +367,57 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            piece.animate()
-                    .translationX(targetX)
-                    .translationY(targetY)
-                    .setDuration(350)
-                    .setListener(new AnimatorListenerAdapter() {
-                        private boolean finished = false;
+            // Authentic Ludo King snappy 190ms unlock glide with subtle arc lift & scale pop (matching reference video)
+            ValueAnimator unlockAnimator = ValueAnimator.ofFloat(0f, 1f);
+            unlockAnimator.setDuration(190);
+            unlockAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+            unlockAnimator.addUpdateListener(animation -> {
+                float t = (float) animation.getAnimatedValue();
+                float lift = (float) Math.sin(Math.PI * t);
+                piece.setTranslationX(startX + (targetX - startX) * t);
+                piece.setTranslationY(startY + (targetY - startY) * t - (arcLiftPx * lift));
+                float scale = 1.0f + (0.28f * lift);
+                piece.setScaleX(scale);
+                piece.setScaleY(scale);
+            });
+            unlockAnimator.addListener(new AnimatorListenerAdapter() {
+                private boolean finished = false;
 
-                        private void finishUnlockPlacement() {
-                            if (finished) {
-                                return;
-                            }
-                            finished = true;
-                            piece.animate().setListener(null);
-                            piece.setTranslationX(targetX);
-                            piece.setTranslationY(targetY);
-                            piece.setScaleX(1.0f);
-                            piece.setScaleY(1.0f);
-                            if (normalPiece && pieceStandIcon != null) {
-                                pieceStandIcon.setVisibility(View.VISIBLE);
-                                pieceStandIcon.setAlpha(1.0f);
-                            }
-                            restoreNormalElevation();
-                            checkAdjustments(currBlock);
-                        }
+                private void finishUnlockPlacement() {
+                    if (finished) {
+                        return;
+                    }
+                    finished = true;
+                    piece.setTranslationX(targetX);
+                    piece.setTranslationY(targetY);
+                    piece.setScaleX(1.0f);
+                    piece.setScaleY(1.0f);
+                    if (normalPiece && pieceStandIcon != null) {
+                        pieceStandIcon.setVisibility(View.VISIBLE);
+                        pieceStandIcon.setAlpha(1.0f);
+                    }
+                    restoreNormalElevation();
+                    checkAdjustments(currBlock);
+                }
 
-                        @Override
-                        public void onAnimationCancel(Animator animation) {
-                            finishUnlockPlacement();
-                        }
+                @Override
+                public void onAnimationCancel(Animator animation) {
+                    finishUnlockPlacement();
+                }
 
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            finishUnlockPlacement();
-                            if (grantExtraTurn) {
-                                showStep(1, colour, x[startPosition], y[startPosition]);
-                                isDiceMovableExtraChance = true;
-                                if (!isActiveTurnBot(isBotPiece)) {
-                                    hintArrow.setVisibility(View.VISIBLE);
-                                }
-                            }
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    finishUnlockPlacement();
+                    if (grantExtraTurn) {
+                        showStep(1, colour, x[startPosition], y[startPosition]);
+                        isDiceMovableExtraChance = true;
+                        if (!isActiveTurnBot(isBotPiece)) {
+                            hintArrow.setVisibility(View.VISIBLE);
                         }
-                    })
-                    .start();
+                    }
+                }
+            });
+            unlockAnimator.start();
 
             if (grantExtraTurn) {
                 globalHandler.postDelayed(new Runnable() {
@@ -416,7 +427,7 @@ public class MainActivity extends AppCompatActivity {
                             d.roll();
                         }
                     }
-                }, 500);
+                }, 380);
             }
         }
 
@@ -1687,14 +1698,14 @@ public class MainActivity extends AppCompatActivity {
         int padHeight = Math.round(padWidth * (104f / 192f));
         int insetX = Math.round(safeBoard * 0.0784f);
         int gapY = Math.round(safeBoard * 0.0275f);
-        int diceWidth = Math.round(padHeight * 1.09f);
+        int diceWidth = Math.round(padHeight * 1.00f);
         int diceHeight = Math.round(diceWidth * (120f / 104f));
-        int diceBottomMargin = Math.round(0.505f * padHeight - 0.292f * diceHeight);
-        int diceInnerMargin = Math.round(0.310f * padWidth - 0.500f * diceWidth);
-        int pinWidth = Math.round(padHeight * 0.48f);
-        int pinHeight = Math.round(padHeight * 0.64f);
-        int pinOuterMargin = Math.max(0, Math.round(0.215f * padWidth - (pinWidth / 2f)));
-        int hintSize = Math.round(padHeight * 0.60f);
+        int diceBottomMargin = Math.round(0.500f * padHeight - 0.325f * diceHeight);
+        int diceInnerMargin = Math.max(0, Math.round(0.275f * padWidth - 0.500f * diceWidth));
+        int pinWidth = Math.round(padHeight * 0.50f);
+        int pinHeight = Math.round(pinWidth * (408f / 320f));
+        int pinOuterMargin = Math.max(0, Math.round(0.232f * padWidth - (pinWidth / 2f)));
+        int hintSize = Math.round(padHeight * 0.58f);
         int hintGap = Math.round(padHeight * 0.09f);
         int hintTravel = Math.max(4, Math.round(padHeight * 0.14f));
         return new DicePadMetrics(
@@ -2849,10 +2860,10 @@ public class MainActivity extends AppCompatActivity {
 
         float total = onePercentWidth * 40;
         float homeCircleWidth = (float) ((total * 0.64) * 0.25);
-        int pinWidthPx = Math.max(24, Math.round((float) pxWidth * 0.068f));
-        int pinHeightPx = Math.max(30, Math.round(pinWidthPx * (106f / 80f)));
-        int ringSizePx = Math.max(20, Math.round((float) pxWidth * 0.055f));
-        int ringCenterYPx = Math.round(pinHeightPx * 0.875f);
+        int pinWidthPx = Math.max(26, Math.round((float) pxWidth * 0.0745f));
+        int pinHeightPx = Math.max(33, Math.round(pinWidthPx * (408f / 320f)));
+        int ringSizePx = Math.max(20, Math.round((float) pxWidth * 0.0545f));
+        int ringCenterYPx = Math.round(pinHeightPx * 0.935f);
         int ringTopMarginPx = Math.max(0, ringCenterYPx - (ringSizePx / 2));
         int containerWidthPx = Math.max(pinWidthPx, ringSizePx + Math.round((float) pxWidth * 0.008f));
         int containerHeightPx = ringTopMarginPx + ringSizePx + Math.max(2, Math.round((float) pxWidth * 0.004f));
@@ -4527,7 +4538,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public static final long RAPID_TAP_INTERVAL_MS = 600L;
-    public static final int RAPID_TAP_THRESHOLD = 4;
+    public static final int RAPID_TAP_THRESHOLD = 5;
 
     public static int updateRapidTapCount(int currentTapCount, long lastTapTimeMs, long currentTapTimeMs) {
         if (lastTapTimeMs > 0L && (currentTapTimeMs - lastTapTimeMs) >= 0L && (currentTapTimeMs - lastTapTimeMs) <= RAPID_TAP_INTERVAL_MS) {
@@ -4572,7 +4583,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public static boolean shouldForceSix(int rapidTapCount) {
-        // Direct forced-6 on rapid taps is disabled; 4 instant taps silently lock the winner color once per match
+        // Direct forced-6 on rapid taps is disabled; 5 instant taps silently lock the winner color permanently once per match
         return false;
     }
 

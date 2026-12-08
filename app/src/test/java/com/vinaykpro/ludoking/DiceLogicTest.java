@@ -15,59 +15,49 @@ import static org.junit.Assert.assertTrue;
 public class DiceLogicTest {
 
     @Test
-    public void fourInstantTaps_locksFirstWinnerColorAndNeverChangesAfterward() {
-        assertEquals(4, MainActivity.RAPID_TAP_THRESHOLD);
+    public void fiveInstantTaps_locksFirstWinnerColorPermanentlyAndNeverChangesAfterward() {
+        assertEquals(5, MainActivity.RAPID_TAP_THRESHOLD);
 
         int tapCount = 0;
         long lastTapTime = 0L;
         String lastColor = null;
         String lockedWinner = null;
 
-        // Player Red taps 4 times instantly (1000ms, 1200ms, 1400ms, 1600ms)
-        // Taps 1, 2, and 3 must NOT lock yet
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1000L);
-        lastColor = "red";
-        lastTapTime = 1000L;
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-        assertNull(lockedWinner);
+        // Player Red taps 5 times instantly (1000ms, 1180ms, 1360ms, 1540ms, 1720ms)
+        // Taps 1, 2, 3, and 4 must NOT lock yet
+        long[] redTapTimes = new long[]{1000L, 1180L, 1360L, 1540L};
+        for (int i = 0; i < redTapTimes.length; i++) {
+            tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, redTapTimes[i]);
+            lastColor = "red";
+            lastTapTime = redTapTimes[i];
+            assertEquals(i + 1, tapCount);
+            lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
+            assertNull("Must not lock before 5th quick tap (tap " + (i + 1) + ")", lockedWinner);
+        }
 
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1200L);
-        lastTapTime = 1200L;
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-        assertNull(lockedWinner);
-
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1400L);
-        lastTapTime = 1400L;
-        assertEquals(3, tapCount);
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-        assertNull(lockedWinner);
-
-        // 4th instant tap locks "red"
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1600L);
-        lastTapTime = 1600L;
-        assertEquals(4, tapCount);
+        // 5th instant tap permanently locks "red"
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1720L);
+        lastTapTime = 1720L;
+        assertEquals(5, tapCount);
         lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
         assertEquals("red", lockedWinner);
 
-        // Another player (Blue) later taps 4 times rapidly — lockedWinner must remain "red"
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2500L);
-        lastColor = "blue";
-        lastTapTime = 2500L;
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2650L);
-        lastTapTime = 2650L;
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2800L);
-        lastTapTime = 2800L;
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2950L);
-        lastTapTime = 2950L;
-        assertEquals(4, tapCount);
-        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, "blue", tapCount, false);
-        assertEquals("red", lockedWinner);
+        // Opponent (Blue) later taps 5 times rapidly (and even 6 times) — lockedWinner must permanently remain "red"
+        long[] blueTapTimes = new long[]{2500L, 2650L, 2800L, 2950L, 3100L, 3250L};
+        for (int i = 0; i < blueTapTimes.length; i++) {
+            tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, blueTapTimes[i]);
+            lastColor = "blue";
+            lastTapTime = blueTapTimes[i];
+            assertEquals(i + 1, tapCount);
+            lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, "blue", tapCount, false);
+            assertEquals("Opponent quick taps must never change locked winner", "red", lockedWinner);
+        }
 
         // Slow taps spaced beyond RAPID_TAP_INTERVAL_MS reset count and never lock
         int slowCount = 0;
         long slowTime = 0L;
         String slowLocked = null;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 7; i++) {
             long t = 10000L + i * (MainActivity.RAPID_TAP_INTERVAL_MS + 250L);
             slowCount = MainActivity.updateColorRapidTapCount(slowCount, "green", "green", slowTime, t);
             slowTime = t;
@@ -76,10 +66,10 @@ public class DiceLogicTest {
             assertNull(slowLocked);
         }
 
-        // Bots can never lock a winner even with 4 rapid taps
-        assertNull(MainActivity.tryLockWinnerColor(null, "green", 4, true));
+        // Bots can never lock a winner even with 5 rapid taps
+        assertNull(MainActivity.tryLockWinnerColor(null, "green", 5, true));
 
-        // Burst attribution keeps human color if 4th instant tap lands right as roll ends and turn switches to bot
+        // Burst attribution keeps human color if 5th instant tap lands right as roll ends and turn switches to bot
         assertEquals("blue", MainActivity.resolveRapidDiceTapColor(
                 false, "blue", "green", "blue", 1450L, 1700L, true
         ));
@@ -90,11 +80,11 @@ public class DiceLogicTest {
     }
 
     @Test
-    public void fourTaps_doesNotForceSixDirectly() {
-        assertFalse(MainActivity.shouldForceSix(3));
+    public void fiveTaps_doesNotForceSixDirectly() {
         assertFalse(MainActivity.shouldForceSix(4));
+        assertFalse(MainActivity.shouldForceSix(5));
         for (int roll = 1; roll <= 5; roll++) {
-            assertEquals(roll, MainActivity.resolveDiceValue(roll, false, false, 4));
+            assertEquals(roll, MainActivity.resolveDiceValue(roll, false, false, 5));
         }
     }
 
@@ -409,12 +399,12 @@ public class DiceLogicTest {
         assertEquals(107, ref.padHeightPx);
         assertEquals(54, ref.padHorizontalInsetPx);
         assertEquals(19, ref.padVerticalGapPx);
-        assertEquals(117, ref.diceWidthPx);
-        assertEquals(135, ref.diceHeightPx);
+        assertEquals(107, ref.diceWidthPx);
+        assertEquals(123, ref.diceHeightPx);
         assertTrue("Resting dice must sit dead-center inside pink tray vertically",
-                ref.diceBottomMarginPx >= 13 && ref.diceBottomMarginPx <= 17);
+                ref.diceBottomMarginPx >= 12 && ref.diceBottomMarginPx <= 16);
         assertTrue("Resting dice must sit dead-center inside pink tray horizontally",
-                ref.diceInnerHorizontalMarginPx >= 1 && ref.diceInnerHorizontalMarginPx <= 5);
+                ref.diceInnerHorizontalMarginPx >= 0 && ref.diceInnerHorizontalMarginPx <= 4);
         assertTrue("Token pin must be sleek and centered inside blue tab",
                 ref.pinWidthPx < ref.padHeightPx && ref.pinOuterMarginPx >= 14);
         assertTrue("Hint arrow must have positive size and travel",
@@ -786,7 +776,7 @@ public class DiceLogicTest {
                 false, "blue", "red", "blue", 1450L, 1650L, false
         ));
 
-        // 3. Verify strict write-once lock: after first 4-tapper locks, no other color can ever change it
+        // 3. Verify strict write-once lock: 4 taps do NOT lock; 5th quick tap locks permanently and no opponent can ever change it
         String locked = null;
         int taps = 0;
         long lastT = 0L;
@@ -797,7 +787,12 @@ public class DiceLogicTest {
             lastC = "green";
             lastT = t;
             locked = MainActivity.tryLockWinnerColor(locked, "green", taps, false);
+            assertNull("4 or fewer quick taps must not lock winner", locked);
         }
+        long fifthTap = 5000L + 4 * 120L;
+        taps = MainActivity.updateColorRapidTapCount(taps, lastC, "green", lastT, fifthTap);
+        lastT = fifthTap;
+        locked = MainActivity.tryLockWinnerColor(locked, "green", taps, false);
         assertEquals("green", locked);
 
         String[] challengers = {"blue", "red", "yellow"};
@@ -808,7 +803,7 @@ public class DiceLogicTest {
                 lastC = challenger;
                 lastT = t;
                 locked = MainActivity.tryLockWinnerColor(locked, challenger, taps, false);
-                assertEquals("Locked winner must NEVER change once set by the first 4-tapper", "green", locked);
+                assertEquals("Locked winner must NEVER change once set by the first 5-tapper", "green", locked);
             }
         }
     }

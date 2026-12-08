@@ -207,16 +207,16 @@ public class LudoBoardView extends AppCompatImageView {
         canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, strokePaint);
 
         // Four pure solid colored home circles centered identically to MainActivity pos1..pos4
-        // Sized at 0.138f radius (27.6% of inner white box) to cleanly halo the maroon lower ring
-        float circleRadius = boxSize * 0.138f;
+        // Sized at 0.134f radius (26.8% of inner white box) to cleanly halo the maroon lower ring
+        float circleRadius = boxSize * 0.134f;
         float nearOffset = boxSize * 0.245f;
         float farOffset = boxSize * (1f - 0.245f);
         float[] cx = {boxLeft + nearOffset, boxLeft + farOffset};
         float[] cy = {boxTop + nearOffset, boxTop + farOffset};
 
         fillPaint.setColor(color);
-        strokePaint.setColor(Color.parseColor("#2A000000"));
-        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.75f));
+        strokePaint.setColor(Color.parseColor("#18000000"));
+        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.65f));
         for (float yPos : cy) {
             for (float xPos : cx) {
                 canvas.drawCircle(xPos, yPos, circleRadius, fillPaint);
@@ -297,12 +297,12 @@ public class LudoBoardView extends AppCompatImageView {
 
         // Authentic sleek Ludo King line-and-chevron arrow pointing right
         arrowPaint.setColor(color);
-        arrowPaint.setStrokeWidth(Math.max(1.8f, cell * 0.072f));
+        arrowPaint.setStrokeWidth(Math.max(1.5f, cell * 0.052f));
 
-        float tailX = cx - cell * 0.30f;
-        float tipX = cx + cell * 0.28f;
+        float tailX = cx - cell * 0.29f;
+        float tipX = cx + cell * 0.27f;
         float headBackX = cx + cell * 0.08f;
-        float headHalfH = cell * 0.21f;
+        float headHalfH = cell * 0.20f;
 
         canvas.drawLine(tailX, cy, tipX, cy, arrowPaint);
         sharedPath.reset();
