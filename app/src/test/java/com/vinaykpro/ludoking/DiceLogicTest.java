@@ -393,20 +393,20 @@ public class DiceLogicTest {
 
     @Test
     public void dicePadMetrics_matchReferenceProportionsAndCenterDiceAcrossScreenSizes() {
-        // Exact 720x1600 reference board (689px wide)
+        // Exact 720x1600 Video 2 reference board (689px wide)
         MainActivity.DicePadMetrics ref = MainActivity.computeDicePadMetrics(689);
-        assertEquals(198, ref.padWidthPx);
-        assertEquals(107, ref.padHeightPx);
-        assertEquals(54, ref.padHorizontalInsetPx);
-        assertEquals(19, ref.padVerticalGapPx);
-        assertEquals(107, ref.diceWidthPx);
-        assertEquals(123, ref.diceHeightPx);
+        assertEquals(203, ref.padWidthPx);
+        assertEquals(112, ref.padHeightPx);
+        assertEquals(50, ref.padHorizontalInsetPx);
+        assertEquals(17, ref.padVerticalGapPx);
+        assertEquals(101, ref.diceWidthPx);
+        assertEquals(109, ref.diceHeightPx);
         assertTrue("Resting dice must sit dead-center inside pink tray vertically",
-                ref.diceBottomMarginPx >= 12 && ref.diceBottomMarginPx <= 16);
+                ref.diceBottomMarginPx >= 0 && ref.diceBottomMarginPx <= 8);
         assertTrue("Resting dice must sit dead-center inside pink tray horizontally",
-                ref.diceInnerHorizontalMarginPx >= 0 && ref.diceInnerHorizontalMarginPx <= 4);
+                ref.diceInnerHorizontalMarginPx >= 4 && ref.diceInnerHorizontalMarginPx <= 12);
         assertTrue("Token pin must be sleek and centered inside blue tab",
-                ref.pinWidthPx < ref.padHeightPx && ref.pinOuterMarginPx >= 14);
+                ref.pinWidthPx < ref.padHeightPx && ref.pinOuterMarginPx >= 16);
         assertTrue("Hint arrow must have positive size and travel",
                 ref.hintArrowSizePx > 0 && ref.hintArrowTravelPx > 0);
 
@@ -807,6 +807,53 @@ public class DiceLogicTest {
             }
         }
     }
+
+    @Test
+    public void cornerDicePadResponsiveness_greenTopRightAndAllCornersRollAndMetricsMatch() throws Exception {
+        // Verify corner ID resolution for all 4 dice pads and pin icons, especially Green top-right (position 2)
+        assertEquals(1, MainActivity.resolveCornerPositionForViewId(101, 101, 102, 103, 104, 201, 202, 203, 204));
+        assertEquals(2, MainActivity.resolveCornerPositionForViewId(102, 101, 102, 103, 104, 201, 202, 203, 204));
+        assertEquals(2, MainActivity.resolveCornerPositionForViewId(202, 101, 102, 103, 104, 201, 202, 203, 204));
+        assertEquals(3, MainActivity.resolveCornerPositionForViewId(103, 101, 102, 103, 104, 201, 202, 203, 204));
+        assertEquals(4, MainActivity.resolveCornerPositionForViewId(104, 101, 102, 103, 104, 201, 202, 203, 204));
+
+        // Active Green player on top-right corner (pos 2) must ALWAYS roll on tap (both normal and extra-turn)
+        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, true, false, true));
+        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, false, true, true));
+        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, null, "green", false, false, true, false, true));
+        // Inactive corner, rolling state, or bot turn must NOT trigger roll
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(1, 2, "red", "green", false, false, true, false, true));
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", true, false, true, false, true));
+        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, true, true, false, true));
+
+        // Verify DicePadMetrics proportions fit cleanly inside standard 690px board width
+        MainActivity.DicePadMetrics m = MainActivity.computeDicePadMetrics(690);
+        assertTrue(m.padWidthPx > 190 && m.padWidthPx < 220);
+        assertTrue(m.padHeightPx > 100 && m.padHeightPx < 130);
+        assertTrue(m.diceWidthPx > 0 && m.diceHeightPx > 0);
+        assertTrue(m.diceBottomMarginPx >= 0 && m.diceInnerHorizontalMarginPx >= 0);
+
+        // Verify Video 2 upgraded HUD & tumbling dice PNG assets exist and are valid PNGs
+        java.nio.file.Path resDir = java.nio.file.Paths.get("src/main/res");
+        String[] upgradedPngs = new String[]{
+                "drawable-nodpi/dice_pad_left.png",
+                "drawable-nodpi/dice_pad_right.png",
+                "drawable-nodpi/ingamemenubtn.png",
+                "drawable/dice1.png",
+                "drawable/dice6.png",
+                "drawable/dice0001.png",
+                "drawable/dice0008.png"
+        };
+        for (String rel : upgradedPngs) {
+            byte[] data = java.nio.file.Files.readAllBytes(resDir.resolve(rel));
+            assertTrue(rel + " missing or too small", data.length > 100);
+            assertEquals((byte) 0x89, data[0]);
+            assertEquals((byte) 'P', data[1]);
+            assertEquals((byte) 'N', data[2]);
+            assertEquals((byte) 'G', data[3]);
+        }
+    }
 }
+
 
 

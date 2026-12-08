@@ -49,7 +49,7 @@ public class TeamBadgeView extends View {
 
     private void init(Context context) {
         outerRimPaint.setStyle(Paint.Style.FILL);
-        outerRimPaint.setColor(Color.parseColor("#CC141414"));
+        outerRimPaint.setColor(Color.parseColor("#52000000"));
 
         whiteRingPaint.setStyle(Paint.Style.FILL);
         whiteRingPaint.setColor(Color.WHITE);
@@ -58,7 +58,7 @@ public class TeamBadgeView extends View {
         discFillPaint.setColor(discColor);
 
         discEdgePaint.setStyle(Paint.Style.STROKE);
-        discEdgePaint.setColor(Color.parseColor("#26000000"));
+        discEdgePaint.setColor(Color.parseColor("#141414"));
 
         Typeface tf = null;
         try {
@@ -104,23 +104,23 @@ public class TeamBadgeView extends View {
 
         float cx = w * 0.5f;
         float cy = h * 0.5f;
-        float outerRadius = size * 0.495f;
         float whiteRadius = size * 0.468f;
-        float discRadius = size * 0.398f;
+        float discRadius = size * 0.390f;
+        float shadowOffset = Math.max(1.2f, size * 0.032f);
 
-        // 1. Crisp dark hairline outer rim separating cleanly from both yard and white inner box
-        canvas.drawCircle(cx, cy, outerRadius, outerRimPaint);
-        // 2. Clean bright pure white ring
+        // 1. Subtle soft drop shadow lifting the white outer rim cleanly off the yard
+        canvas.drawCircle(cx + shadowOffset * 0.45f, cy + shadowOffset, whiteRadius, outerRimPaint);
+        // 2. Pure white outermost border ring (matching reference video badges)
         canvas.drawCircle(cx, cy, whiteRadius, whiteRingPaint);
-        // 3. Vibrant solid flat partner-colored disc + crisp hairline inner edge
+        // 3. Vibrant solid partner-colored disc with crisp black hairline border
         canvas.drawCircle(cx, cy, discRadius, discFillPaint);
-        discEdgePaint.setStrokeWidth(Math.max(1.0f, size * 0.018f));
-        canvas.drawCircle(cx, cy, discRadius - discEdgePaint.getStrokeWidth() * 0.5f, discEdgePaint);
+        discEdgePaint.setStrokeWidth(Math.max(1.5f, size * 0.032f));
+        canvas.drawCircle(cx, cy, discRadius, discEdgePaint);
 
-        // 4. Crisp, bold, dark-outlined pure white letter optically centered & rotated
-        float textSize = size * 0.58f;
+        // 4. Chunky bold black-outlined pure white letter optically centered & rotated
+        float textSize = size * 0.57f;
         letterStrokePaint.setTextSize(textSize);
-        letterStrokePaint.setStrokeWidth(Math.max(2.2f, size * 0.084f));
+        letterStrokePaint.setStrokeWidth(Math.max(2.6f, size * 0.095f));
         letterFillPaint.setTextSize(textSize);
         letterFillPaint.getTextBounds(teamLetter, 0, teamLetter.length(), textBounds);
 

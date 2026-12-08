@@ -1,0 +1,9 @@
+{
+  "name": "ludo-king-android-preview",
+  "private": true,
+  "scripts": {
+    "dev": "node preview-server.mjs",
+    "start": "node preview-server.mjs",
+    "build": "./gradlew assembleDebug --no-daemon"
+  }
+}
