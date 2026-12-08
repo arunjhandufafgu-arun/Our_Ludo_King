@@ -18,17 +18,17 @@ import androidx.appcompat.widget.AppCompatImageView;
  * squares, and exact 0/90/180/270 rotation alignment with track coordinates and Team A/B badges.
  */
 public class LudoBoardView extends AppCompatImageView {
-    public static final int COLOR_GREEN = Color.parseColor("#00A348");
-    public static final int COLOR_YELLOW = Color.parseColor("#FFDE18");
+    public static final int COLOR_GREEN = Color.parseColor("#00A248");
+    public static final int COLOR_YELLOW = Color.parseColor("#FFDD16");
     public static final int COLOR_RED = Color.parseColor("#EA1C24");
-    public static final int COLOR_BLUE = Color.parseColor("#29ADFF");
+    public static final int COLOR_BLUE = Color.parseColor("#28ADFE");
 
-    private static final int COLOR_GRID_LINE = Color.parseColor("#7A7A7A");
-    private static final int COLOR_YARD_DIVIDER = Color.parseColor("#525252");
-    private static final int COLOR_WHITE_BOX_BORDER = Color.parseColor("#5A5A5A");
+    private static final int COLOR_GRID_LINE = Color.parseColor("#8A8A8A");
+    private static final int COLOR_YARD_DIVIDER = Color.parseColor("#545454");
+    private static final int COLOR_WHITE_BOX_BORDER = Color.parseColor("#38000000");
     private static final int COLOR_CENTER_LINE = Color.parseColor("#4A4A4A");
     private static final int COLOR_OUTER_BORDER = Color.parseColor("#383838");
-    private static final int COLOR_SAFE_STAR_STROKE = Color.parseColor("#686868");
+    private static final int COLOR_SAFE_STAR_STROKE = Color.parseColor("#6E6E6E");
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -207,17 +207,20 @@ public class LudoBoardView extends AppCompatImageView {
         canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, strokePaint);
 
         // Four pure solid colored home circles centered identically to MainActivity pos1..pos4
-        // (clean crisp borderless circles matching authentic Ludo King Classic)
-        float circleRadius = boxSize * 0.125f;
+        // Sized at 0.138f radius (27.6% of inner white box) to cleanly halo the maroon lower ring
+        float circleRadius = boxSize * 0.138f;
         float nearOffset = boxSize * 0.245f;
         float farOffset = boxSize * (1f - 0.245f);
         float[] cx = {boxLeft + nearOffset, boxLeft + farOffset};
         float[] cy = {boxTop + nearOffset, boxTop + farOffset};
 
         fillPaint.setColor(color);
+        strokePaint.setColor(Color.parseColor("#2A000000"));
+        strokePaint.setStrokeWidth(Math.max(1.0f, borderStroke * 0.75f));
         for (float yPos : cy) {
             for (float xPos : cx) {
                 canvas.drawCircle(xPos, yPos, circleRadius, fillPaint);
+                canvas.drawCircle(xPos, yPos, circleRadius - (strokePaint.getStrokeWidth() * 0.5f), strokePaint);
             }
         }
     }

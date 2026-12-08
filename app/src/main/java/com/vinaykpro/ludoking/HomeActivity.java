@@ -47,7 +47,9 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
     double dpWidth;
     double pxWidth;
     double pxHeight;
+    private static MediaPlayer activeMenuMusic;
     MediaPlayer m,clickSoundEffect;
+    private boolean isActivityResumed = false;
     ConstraintLayout topNavBar,coinAndDiamondBG,settingspopupbg,guestprofilecreateoreditlayout,statisticslayout, passnplaylayout,passnplayclassiclayout,p2layout,p3layout,p4layout,pnpteamuplayout,computerlayout,computerclassiclayout,computerrushmode;
     ObjectAnimator rotateAnimator;
     AnimationDrawable adAnimationDrawable;
@@ -149,21 +151,12 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
             if (isFinishing() || isDestroyed()) {
                 return;
             }
-            if (isMusicOn) {
-                try {
-                    m = MediaPlayer.create(HomeActivity.this, R.raw.music);
-                    if (m != null) {
-                        m.setLooping(true);
-                        m.start();
-                    }
-                } catch (Throwable ignored) {
-                    m = null;
-                }
-            }
             try {
-                clickSoundEffect = MediaPlayer.create(HomeActivity.this, R.raw.click);
-                if (clickSoundEffect != null) {
-                    clickSoundEffect.seekTo(0);
+                if (clickSoundEffect == null) {
+                    clickSoundEffect = MediaPlayer.create(HomeActivity.this, R.raw.click);
+                    if (clickSoundEffect != null) {
+                        clickSoundEffect.seekTo(0);
+                    }
                 }
             } catch (Throwable ignored) {
                 clickSoundEffect = null;
@@ -591,30 +584,14 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
                 {
                     sharedPreferences.edit().putBoolean("music",false).apply();
                     isMusicOn = false;
-                    if (m != null) {
-                        try {
-                            if (m.isPlaying()) {
-                                m.stop();
-                            }
-                            m.release();
-                        } catch (Throwable ignored) {
-                        }
-                        m = null;
-                    }
+                    stopAllMenuMusic();
+                    m = null;
                     stgsmusiconoffbtn.setImageDrawable(ResourcesCompat.getDrawable(getResources(),R.drawable.musicoff,null));
                 } else {
                     giveClickSound();
                     sharedPreferences.edit().putBoolean("music",true).apply();
                     isMusicOn = true;
-                    try {
-                        m = MediaPlayer.create(HomeActivity.this,R.raw.music);
-                        if (m != null) {
-                            m.setLooping(true);
-                            m.start();
-                        }
-                    } catch (Throwable ignored) {
-                        m = null;
-                    }
+                    startMenuMusicIfAllowed();
                     stgsmusiconoffbtn.setImageDrawable(ResourcesCompat.getDrawable(getResources(),R.drawable.musicon,null));
                 }
             }
@@ -2334,20 +2311,79 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (isMusicOn && m != null) {
+    public static synchronized void stopAllMenuMusic() {
+        if (activeMenuMusic != null) {
             try {
-                if (m.isPlaying()) {
-                    m.pause();
+                if (activeMenuMusic.isPlaying()) {
+                    activeMenuMusic.stop();
                 }
             } catch (Throwable ignored) {
             }
+            try {
+                activeMenuMusic.release();
+            } catch (Throwable ignored) {
+            }
+            activeMenuMusic = null;
         }
+    }
+
+    private void startMenuMusicIfAllowed() {
+        if (!isActivityResumed || isFinishing() || isDestroyed() || !isMusicOn) {
+            stopAllMenuMusic();
+            m = null;
+            return;
+        }
+        synchronized (HomeActivity.class) {
+            if (activeMenuMusic != null) {
+                try {
+                    if (!activeMenuMusic.isPlaying()) {
+                        activeMenuMusic.start();
+                    }
+                    m = activeMenuMusic;
+                    return;
+                } catch (Throwable ignored) {
+                    stopAllMenuMusic();
+                }
+            }
+            try {
+                MediaPlayer player = MediaPlayer.create(HomeActivity.this, R.raw.music);
+                if (player != null) {
+                    if (!isActivityResumed || isFinishing() || isDestroyed() || !isMusicOn) {
+                        try {
+                            player.release();
+                        } catch (Throwable ignored) {
+                        }
+                        m = null;
+                        return;
+                    }
+                    player.setLooping(true);
+                    player.start();
+                    activeMenuMusic = player;
+                    m = player;
+                }
+            } catch (Throwable ignored) {
+                m = null;
+            }
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        isActivityResumed = false;
+        stopAllMenuMusic();
+        m = null;
         if (adAnimationDrawable != null && adAnimationDrawable.isRunning()) {
             adAnimationDrawable.stop();
         }
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        isActivityResumed = false;
+        stopAllMenuMusic();
+        m = null;
+        super.onStop();
     }
 
     @Override
@@ -2713,23 +2749,23 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     protected void onResume() {
         super.onResume();
+        isActivityResumed = true;
         setFullScreen();
+        if (sharedPreferences != null) {
+            isMusicOn = sharedPreferences.getBoolean("music", true);
+            if (stgsmusiconoffbtn != null) {
+                stgsmusiconoffbtn.setImageDrawable(ResourcesCompat.getDrawable(
+                        getResources(), isMusicOn ? R.drawable.musicon : R.drawable.musicoff, null));
+            }
+        }
         if (adAnimationDrawable != null && !adAnimationDrawable.isRunning()) {
             adAnimationDrawable.start();
         }
-        if(isMusicOn) {
-            try {
-                if (m == null) {
-                    m = MediaPlayer.create(this, R.raw.music);
-                    if (m != null) {
-                        m.setLooping(true);
-                    }
-                }
-                if (m != null && !m.isPlaying()) {
-                    m.start();
-                }
-            } catch (Throwable ignored) {
-            }
+        if (isMusicOn) {
+            getWindow().getDecorView().post(this::startMenuMusicIfAllowed);
+        } else {
+            stopAllMenuMusic();
+            m = null;
         }
     }
 
@@ -2743,6 +2779,7 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
 
     @Override
     protected void onDestroy() {
+        isActivityResumed = false;
         if (nointernethandler != null) {
             nointernethandler.removeCallbacksAndMessages(null);
         }
@@ -2752,16 +2789,8 @@ public class HomeActivity extends AppCompatActivity implements View.OnClickListe
         if (adAnimationDrawable != null && adAnimationDrawable.isRunning()) {
             adAnimationDrawable.stop();
         }
-        if (m != null) {
-            try {
-                if (m.isPlaying()) {
-                    m.stop();
-                }
-                m.release();
-            } catch (Throwable ignored) {
-            }
-            m = null;
-        }
+        stopAllMenuMusic();
+        m = null;
         if (clickSoundEffect != null) {
             try {
                 clickSoundEffect.release();

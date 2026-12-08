@@ -105,6 +105,7 @@ public class MainActivity extends AppCompatActivity {
     float pos1[][],pos2[][],pos3[][],pos4[][];
 
     float pieceWidth,pieceHeight;
+    float tokenContainerHeightPx, tokenCircleCenterYPx;
 
     Drawable redCircle,greenCircle,blueCircle,yellowCircle;
 
@@ -295,8 +296,8 @@ public class MainActivity extends AppCompatActivity {
                 pieceStandIcon.setImageResource(R.drawable.innercircle);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
-                readyRingYardScale = 1.16f;
-                readyRingTrackScale = 1.12f;
+                readyRingYardScale = 1.05f;
+                readyRingTrackScale = 1.05f;
                 readyToPick.setScaleX(readyRingYardScale);
                 readyToPick.setScaleY(readyRingYardScale);
             }
@@ -1177,7 +1178,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private float getBasePivotOffsetYPx() {
-        // Token container is 46dp tall (pivotY = 23dp); normal token base ring center is at 28.5dp (+5.5dp below pivot)
+        if (tokenContainerHeightPx > 0f) {
+            return tokenCircleCenterYPx - (tokenContainerHeightPx * 0.5f);
+        }
         return (normalPiece ? 5.5f : -6.0f) * displayMetrics.density;
     }
 
@@ -2787,6 +2790,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        HomeActivity.stopAllMenuMusic();
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         setFullScreen();
@@ -2845,9 +2849,20 @@ public class MainActivity extends AppCompatActivity {
 
         float total = onePercentWidth * 40;
         float homeCircleWidth = (float) ((total * 0.64) * 0.25);
-        pieceWidth = 32 * displayMetrics.density;
-        pieceHeight = 34 * displayMetrics.density;
-        float circleCenterY = (normalPiece ? 28.5f : 17.0f) * displayMetrics.density;
+        int pinWidthPx = Math.max(24, Math.round((float) pxWidth * 0.068f));
+        int pinHeightPx = Math.max(30, Math.round(pinWidthPx * (106f / 80f)));
+        int ringSizePx = Math.max(20, Math.round((float) pxWidth * 0.055f));
+        int ringCenterYPx = Math.round(pinHeightPx * 0.875f);
+        int ringTopMarginPx = Math.max(0, ringCenterYPx - (ringSizePx / 2));
+        int containerWidthPx = Math.max(pinWidthPx, ringSizePx + Math.round((float) pxWidth * 0.008f));
+        int containerHeightPx = ringTopMarginPx + ringSizePx + Math.max(2, Math.round((float) pxWidth * 0.004f));
+        applyProportionalTokenDimensions(containerWidthPx, containerHeightPx, pinWidthPx, pinHeightPx, ringSizePx, ringTopMarginPx);
+
+        pieceWidth = containerWidthPx;
+        pieceHeight = pinHeightPx;
+        float circleCenterY = normalPiece ? (ringTopMarginPx + (ringSizePx / 2f)) : (pinHeightPx * 0.50f);
+        tokenContainerHeightPx = containerHeightPx;
+        tokenCircleCenterYPx = circleCenterY;
         float trackLiftY = circleCenterY - (blockSize / 2f);
         float homeLiftY = circleCenterY - (homeCircleWidth / 2f);
         float pushx = (homeCircleWidth - pieceWidth) / 2f;
@@ -4042,6 +4057,76 @@ public class MainActivity extends AppCompatActivity {
 
         dicePadMetrics = computeDicePadMetrics((int) pxWidth);
         applyDicePadLayoutMetrics(dicePadMetrics);
+
+        if (ingamemenubtn != null && ingamemenubtn.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+            ConstraintLayout.LayoutParams menuLps = (ConstraintLayout.LayoutParams) ingamemenubtn.getLayoutParams();
+            int btnSize = Math.max(36, Math.round(displayMetrics.widthPixels * 0.068f));
+            menuLps.width = btnSize;
+            menuLps.height = btnSize;
+            menuLps.setMarginStart(Math.max(12, Math.round(displayMetrics.widthPixels * 0.028f)));
+            menuLps.bottomMargin = Math.max(16, Math.round(displayMetrics.heightPixels * 0.032f));
+            ingamemenubtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ingamemenubtn.setLayoutParams(menuLps);
+        }
+    }
+
+    private void applyProportionalTokenDimensions(
+            int containerW,
+            int containerH,
+            int pinW,
+            int pinH,
+            int ringSize,
+            int ringTopMargin
+    ) {
+        int[][] tokenViewIds = new int[][]{
+                {R.id.redpiece1, R.id.imageView7, R.id.red1activecircle, R.id.imageView6},
+                {R.id.redpiece2, R.id.imageView72, R.id.red2activecircle, R.id.imageView62},
+                {R.id.redpiece3, R.id.imageView73, R.id.red3activecircle, R.id.imageView63},
+                {R.id.redpiece4, R.id.imageView74, R.id.red4activecircle, R.id.imageView64},
+                {R.id.greenpiece1, R.id.imageView81, R.id.green1activecircle, R.id.imageView51},
+                {R.id.greenpiece2, R.id.imageView82, R.id.green2activecircle, R.id.imageView52},
+                {R.id.greenpiece3, R.id.imageView83, R.id.green3activecircle, R.id.imageView53},
+                {R.id.greenpiece4, R.id.imageView84, R.id.green4activecircle, R.id.imageView54},
+                {R.id.bluepiece1, R.id.imageView91, R.id.blue1activecircle, R.id.imageView41},
+                {R.id.bluepiece2, R.id.imageView92, R.id.blue2activecircle, R.id.imageView42},
+                {R.id.bluepiece3, R.id.imageView93, R.id.blue3activecircle, R.id.imageView43},
+                {R.id.bluepiece4, R.id.imageView94, R.id.blue4activecircle, R.id.imageView44},
+                {R.id.yellowpiece1, R.id.imageView101, R.id.yellow1activecircle, R.id.imageView31},
+                {R.id.yellowpiece2, R.id.imageView102, R.id.yellow2activecircle, R.id.imageView32},
+                {R.id.yellowpiece3, R.id.imageView103, R.id.yellow3activecircle, R.id.imageView33},
+                {R.id.yellowpiece4, R.id.imageView104, R.id.yellow4activecircle, R.id.imageView34}
+        };
+        for (int[] ids : tokenViewIds) {
+            View container = findViewById(ids[0]);
+            if (container != null && container.getLayoutParams() != null) {
+                container.getLayoutParams().width = containerW;
+                container.getLayoutParams().height = containerH;
+                container.requestLayout();
+            }
+            View standRing = findViewById(ids[1]);
+            if (standRing != null && standRing.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+                ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) standRing.getLayoutParams();
+                lp.width = ringSize;
+                lp.height = ringSize;
+                lp.topMargin = ringTopMargin;
+                standRing.setLayoutParams(lp);
+            }
+            View activeRing = findViewById(ids[2]);
+            if (activeRing != null && activeRing.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+                ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) activeRing.getLayoutParams();
+                lp.width = ringSize;
+                lp.height = ringSize;
+                lp.topMargin = ringTopMargin;
+                activeRing.setLayoutParams(lp);
+            }
+            View pinIcon = findViewById(ids[3]);
+            if (pinIcon != null && pinIcon.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+                ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) pinIcon.getLayoutParams();
+                lp.width = pinW;
+                lp.height = pinH;
+                pinIcon.setLayoutParams(lp);
+            }
+        }
     }
 
     private void applyDicePadLayoutMetrics(DicePadMetrics m) {
