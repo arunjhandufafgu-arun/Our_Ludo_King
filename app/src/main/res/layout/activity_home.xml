@@ -5,726 +5,303 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipChildren="false"
-    android:clipToPadding="false"
     android:elevation="10dp"
     android:visibility="visible"
     tools:context=".HomeActivity">
 
     <View
         android:id="@+id/homebackgroundview"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/menu_home_bg"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/homebg"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Hidden legacy compatibility views so existing HomeActivity references never null-pointer -->
     <ImageView
         android:id="@+id/imageView142"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone"
+        android:layout_width="90dp"
+        android:layout_height="130dp"
+        android:layout_marginStart="3dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:srcCompat="@drawable/adanimation" />
 
     <ImageView
-        android:id="@+id/imageView12"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:id="@+id/imageView143"
+        android:layout_width="85dp"
+        android:layout_height="85dp"
+        android:layout_marginBottom="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:srcCompat="@drawable/spinadbg2" />
 
-    <TextView
-        android:id="@+id/textView4"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Guest5847"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <ImageView
+        android:id="@+id/imageView9"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/playwithfriends"
+        app:layout_constraintBottom_toTopOf="@+id/imageView5"
+        app:layout_constraintEnd_toEndOf="@+id/imageView5" />
 
-    <!-- Modern Ludo King curved gold-trimmed royal blue Top Header Bar -->
+    <ImageView
+        android:id="@+id/imageView4"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        app:layout_constraintEnd_toStartOf="@+id/imageView5"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageView8"
+        app:srcCompat="@drawable/computer" />
+
+    <ImageView
+        android:id="@+id/imageView5"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        app:layout_constraintBottom_toBottomOf="@+id/imageView4"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/imageView4"
+        app:layout_constraintTop_toTopOf="@+id/imageView4"
+        app:srcCompat="@drawable/passnplay" />
+
+    <ImageView
+        android:id="@+id/imageView8"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/playonline2"
+        app:layout_constraintStart_toStartOf="@+id/imageView4"
+        app:layout_constraintTop_toBottomOf="@+id/imageView15" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/topNavBar"
         android:layout_width="0dp"
-        android:layout_height="62dp"
-        android:clipChildren="false"
-        android:clipToPadding="false"
+        android:layout_height="98dp"
+        android:background="@drawable/topheader"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <com.vinaykpro.ludoking.HomeTopBarView
-            android:id="@+id/homeTopBarBg"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/coinndiamondbg"
+            android:layout_width="250dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/coinndiamondlayoutbg"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Left Avatar + Level Star + XP Bar inside curved pocket -->
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
         <ImageView
-            android:id="@+id/imageView18"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginStart="9dp"
-            android:layout_marginTop="4dp"
-            android:background="@drawable/menu_avatar_frame_bg"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:id="@+id/imageView2"
+            android:layout_width="36dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="-2dp"
+            app:layout_constraintBottom_toBottomOf="@+id/coinndiamondbg"
+            app:layout_constraintStart_toStartOf="@+id/coinndiamondbg"
+            app:layout_constraintTop_toTopOf="@+id/coinndiamondbg"
+            app:srcCompat="@drawable/coins" />
+
+        <ImageView
+            android:id="@+id/imageView10"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="-8dp"
+            app:layout_constraintBottom_toBottomOf="@+id/coinndiamondbg"
+            app:layout_constraintEnd_toEndOf="@+id/coinndiamondbg"
+            app:layout_constraintTop_toTopOf="@+id/coinndiamondbg"
+            app:srcCompat="@drawable/diamond" />
+
+        <ImageView
+            android:id="@+id/imageView11"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_marginTop="-1dp"
+            app:layout_constraintBottom_toBottomOf="@+id/coinndiamondbg"
+            app:layout_constraintEnd_toEndOf="@+id/coinndiamondbg"
+            app:layout_constraintStart_toStartOf="@+id/coinndiamondbg"
+            app:layout_constraintTop_toTopOf="@+id/coinndiamondbg"
+            app:srcCompat="@drawable/shop" />
+
+        <TextView
+            android:id="@+id/textView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:layout_marginTop="-1dp"
+            android:fontFamily="@font/rcbold"
+            android:text="00"
+            android:textColor="#F1F1F1"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/imageView2"
+            app:layout_constraintStart_toEndOf="@+id/imageView2"
+            app:layout_constraintTop_toTopOf="@+id/imageView2" />
+
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-1dp"
+            android:layout_marginEnd="3dp"
+            android:fontFamily="@font/rcbold"
+            android:text="00"
+            android:textColor="#F1F1F1"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/imageView10"
+            app:layout_constraintEnd_toStartOf="@+id/imageView10"
+            app:layout_constraintTop_toTopOf="@+id/imageView10" />
 
         <ImageView
             android:id="@+id/imageView19"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:background="@drawable/menu_avatar_frame_bg"
-            android:clipToOutline="true"
-            android:padding="2dp"
-            android:scaleType="centerCrop"
+            android:padding="3dp"
             app:layout_constraintBottom_toBottomOf="@+id/imageView18"
             app:layout_constraintEnd_toEndOf="@+id/imageView18"
+            app:layout_constraintHorizontal_bias="0.468"
             app:layout_constraintStart_toStartOf="@+id/imageView18"
             app:layout_constraintTop_toTopOf="@+id/imageView18"
+            app:layout_constraintVertical_bias="0.0"
             app:srcCompat="@drawable/dpdefault" />
 
         <ImageView
-            android:id="@+id/imageView21"
-            android:layout_width="10dp"
-            android:layout_height="10dp"
-            android:layout_marginTop="-2dp"
-            android:layout_marginEnd="-2dp"
-            app:layout_constraintEnd_toEndOf="@+id/imageView18"
-            app:layout_constraintTop_toTopOf="@+id/imageView18"
-            app:srcCompat="@drawable/loading" />
-
-        <View
-            android:id="@+id/menuXpBar"
-            android:layout_width="34dp"
-            android:layout_height="6.5dp"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="7dp"
-            android:background="@drawable/menu_xp_bar_bg"
+            android:id="@+id/imageView18"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginBottom="30dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/imageView2"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/imageView18" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/avatarbg" />
 
         <ImageView
             android:id="@+id/imageView20"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_marginStart="2dp"
-            app:layout_constraintBottom_toBottomOf="@+id/menuXpBar"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/menuXpBar"
+            android:layout_marginTop="-5dp"
+            app:layout_constraintStart_toStartOf="@+id/imageView18"
+            app:layout_constraintTop_toTopOf="@+id/imageView19"
             app:srcCompat="@drawable/xpstar" />
 
         <TextView
             android:id="@+id/xplevel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="-1dp"
             android:fontFamily="@font/rcbold"
             android:text="1"
             android:textColor="@color/black"
-            android:textSize="9.5sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@+id/imageView20"
             app:layout_constraintEnd_toEndOf="@+id/imageView20"
-            app:layout_constraintStart_toStartOf="@+id/imageView20"
+            app:layout_constraintStart_toStartOf="@id/imageView20"
             app:layout_constraintTop_toTopOf="@+id/imageView20" />
 
-        <!-- Horizontal top toolbar controls (Settings, Mail, Diamonds, Coins, Shop Cart) -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/coinndiamondbg"
+        <ImageView
+            android:id="@+id/imageView21"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginTop="-3dp"
+            android:layout_marginEnd="4dp"
+            app:layout_constraintEnd_toEndOf="@+id/imageView19"
+            app:layout_constraintTop_toTopOf="@+id/imageView19"
+            app:srcCompat="@drawable/loading" />
+
+        <TextView
+            android:id="@+id/textView4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/rcbold"
+            android:maxLength="12"
+            android:text="Guest5847"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="@+id/imageView19"
+            app:layout_constraintStart_toStartOf="@+id/imageView19"
+            app:layout_constraintTop_toBottomOf="@+id/imageView19" />
+
+        <ImageView
+            android:id="@+id/imageView22"
             android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="7dp"
-            android:layout_marginEnd="6dp"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:layout_height="0dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="15dp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/imageView18"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/imageView13"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="2dp"
-                android:scaleType="fitCenter"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/menu_ic_settings" />
-
-            <ImageView
-                android:id="@+id/menuMailBtn"
-                android:layout_width="25dp"
-                android:layout_height="19dp"
-                android:layout_marginStart="8dp"
-                android:scaleType="fitCenter"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/imageView13"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/menu_ic_mail" />
-
-            <!-- Diamonds Counter Pill -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/menuDiamondPill"
-                android:layout_width="0dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="14dp"
-                android:layout_marginEnd="10dp"
-                android:background="@drawable/menu_currency_pill_bg"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/menuCoinPill"
-                app:layout_constraintHorizontal_weight="0.95"
-                app:layout_constraintStart_toEndOf="@+id/menuMailBtn"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/imageView10"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="-9dp"
-                    android:scaleType="fitCenter"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:srcCompat="@drawable/diamond" />
-
-                <TextView
-                    android:id="@+id/textView2"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="4dp"
-                    android:fontFamily="@font/rcbold"
-                    android:gravity="end"
-                    android:maxLines="1"
-                    android:text="00"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/menuDiamondPlusBtn"
-                    app:layout_constraintStart_toEndOf="@+id/imageView10"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/menuDiamondPlusBtn"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="2dp"
-                    android:background="@drawable/menu_plus_btn_bg"
-                    android:fontFamily="@font/rcbold"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:text="+"
-                    android:textColor="@color/white"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <!-- Coins Counter Pill -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/menuCoinPill"
-                android:layout_width="0dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/menu_currency_pill_bg"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/imageView11"
-                app:layout_constraintHorizontal_weight="1.15"
-                app:layout_constraintStart_toEndOf="@+id/menuDiamondPill"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/imageView2"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="-9dp"
-                    android:scaleType="fitCenter"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:srcCompat="@drawable/menu_ic_coin" />
-
-                <TextView
-                    android:id="@+id/textView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="4dp"
-                    android:fontFamily="@font/rcbold"
-                    android:gravity="end"
-                    android:maxLines="1"
-                    android:text="00"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/menuCoinPlusBtn"
-                    app:layout_constraintStart_toEndOf="@+id/imageView2"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/menuCoinPlusBtn"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="2dp"
-                    android:background="@drawable/menu_plus_btn_bg"
-                    android:fontFamily="@font/rcbold"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:text="+"
-                    android:textColor="@color/white"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <ImageView
-                android:id="@+id/imageView11"
-                android:layout_width="25dp"
-                android:layout_height="23dp"
-                android:scaleType="fitCenter"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/menu_ic_cart" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            app:layout_constraintStart_toEndOf="@+id/imageView10"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/inventory" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Top-Right FREE Treasure Chest -->
     <ImageView
-        android:id="@+id/menuFreeChestBtn"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="37dp"
-        android:layout_marginEnd="5dp"
-        android:scaleType="fitCenter"
+        android:id="@+id/imageView12"
+        android:layout_width="55dp"
+        android:layout_height="55dp"
+        android:layout_marginTop="-6dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/topNavBar"
+        app:srcCompat="@drawable/exitfromapp" />
+
+    <ImageView
+        android:id="@+id/imageView13"
+        android:layout_width="55dp"
+        android:layout_height="55dp"
+        android:layout_marginTop="-6dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/menu_free_chest" />
+        app:layout_constraintTop_toBottomOf="@+id/topNavBar"
+        app:srcCompat="@drawable/settings" />
 
-    <!-- Exact Reference Guidelines: width-driven aspect ratios anchored to upper-center so buttons NEVER sink low or distort on any screen -->
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideHeroTop"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.175" />
+    <ImageView
+        android:id="@+id/imageView14"
+        android:layout_width="55dp"
+        android:layout_height="55dp"
+        android:layout_marginTop="-6dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageView13"
+        app:srcCompat="@drawable/friends" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideRow1Start"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.07" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideRow1End"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.93" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideRow2Start"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.20" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideRow2End"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.80" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideHeroStart"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.22" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideHeroEnd"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.78" />
-
-    <!-- High-Definition LUDO KING 3D Hero Logo -->
     <ImageView
         android:id="@+id/imageView15"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="fitCenter"
-        app:layout_constraintDimensionRatio="H,1.54:1"
-        app:layout_constraintEnd_toStartOf="@+id/guideHeroEnd"
-        app:layout_constraintStart_toEndOf="@+id/guideHeroStart"
-        app:layout_constraintTop_toBottomOf="@+id/guideHeroTop"
-        app:srcCompat="@drawable/menu_ludo_hero" />
-
-    <!-- '?' Help Bubble tucked directly above LUDO KING Logo -->
-    <ImageView
-        android:id="@+id/menuHelpBtn"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="-12dp"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toTopOf="@+id/imageView15"
-        app:layout_constraintDimensionRatio="H,1.08:1"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="80dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="70dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.095"
-        app:srcCompat="@drawable/menu_help_qmark" />
+        app:layout_constraintTop_toBottomOf="@+id/topNavBar"
+        tools:srcCompat="@tools:sample/avatars" />
 
-    <!-- Row 1: ONLINE | TEAM UP | FRIENDS -->
-    <LinearLayout
-        android:id="@+id/homeRow1Modes"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="20dp"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:gravity="bottom|center_horizontal"
-        android:orientation="horizontal"
-        app:layout_constraintDimensionRatio="H,3.52:1"
-        app:layout_constraintEnd_toStartOf="@+id/guideRow1End"
-        app:layout_constraintStart_toEndOf="@+id/guideRow1Start"
-        app:layout_constraintTop_toBottomOf="@+id/imageView15">
-
-        <ImageView
-            android:id="@+id/imageView8"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:scaleType="fitCenter"
-            android:src="@drawable/menu_online_card" />
-
-        <ImageView
-            android:id="@+id/menuTeamUpBtn"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:scaleType="fitCenter"
-            android:src="@drawable/menu_teamup_card" />
-
-        <ImageView
-            android:id="@+id/imageView9"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="3dp"
-            android:layout_weight="1.03"
-            android:scaleType="fitCenter"
-            android:src="@drawable/menu_friends_card" />
-    </LinearLayout>
-
-    <!-- Row 2: COMPUTER | PASS N PLAY -->
-    <LinearLayout
-        android:id="@+id/homeRow2Modes"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintDimensionRatio="H,2.82:1"
-        app:layout_constraintEnd_toStartOf="@+id/guideRow2End"
-        app:layout_constraintStart_toEndOf="@+id/guideRow2Start"
-        app:layout_constraintTop_toBottomOf="@+id/homeRow1Modes">
-
-        <ImageView
-            android:id="@+id/imageView4"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="9dp"
-            android:layout_weight="1"
-            android:scaleType="fitCenter"
-            app:srcCompat="@drawable/menu_computer_card" />
-
-        <ImageView
-            android:id="@+id/imageView5"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="9dp"
-            android:layout_weight="1"
-            android:scaleType="fitCenter"
-            app:srcCompat="@drawable/menu_passnplay_card" />
-    </LinearLayout>
-
-    <!-- Row 3: TOURNAMENT (centered) + SNAKES & LADDERS (right) -->
     <ImageView
         android:id="@+id/imageView16"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="20dp"
-        android:scaleType="fitCenter"
-        app:layout_constraintDimensionRatio="H,1.60:1"
+        android:layout_width="wrap_content"
+        android:layout_height="75dp"
+        android:layout_marginTop="-10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/homeRow2Modes"
-        app:layout_constraintWidth_percent="0.28"
-        app:srcCompat="@drawable/menu_tournament_btn" />
+        app:layout_constraintTop_toBottomOf="@+id/imageView4"
+        app:srcCompat="@drawable/tmnt" />
 
     <ImageView
         android:id="@+id/imageView17"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="fitCenter"
+        android:layout_width="wrap_content"
+        android:layout_height="80dp"
+        android:layout_marginEnd="-35dp"
         app:layout_constraintBottom_toBottomOf="@+id/imageView16"
-        app:layout_constraintDimensionRatio="H,1.13:1"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.45"
-        app:layout_constraintStart_toEndOf="@+id/imageView16"
-        app:layout_constraintWidth_percent="0.15"
-        app:srcCompat="@drawable/menu_snakes_btn" />
-
-    <!-- Bottom-Right SPIN Wheel -->
-    <ImageView
-        android:id="@+id/imageView143"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="10dp"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toTopOf="@+id/homeBottomNavBar"
-        app:layout_constraintDimensionRatio="H,1.02:1"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.145"
-        app:srcCompat="@drawable/menu_spin_wheel" />
-
-    <!-- Bottom 5-Tab Navigation Bar: HOME | EVENT | ADDA | INVENTORY | SOCIAL -->
-    <LinearLayout
-        android:id="@+id/homeBottomNavBar"
-        android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:background="@drawable/menu_bottom_bar_bg"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:gravity="bottom"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <!-- Tab 1: HOME (Active glowing raised tab) -->
-        <LinearLayout
-            android:id="@+id/navHomeTab"
-            android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginTop="-12dp"
-            android:layout_weight="1.15"
-            android:background="@drawable/menu_home_tab_active_bg"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="2dp"
-            android:paddingBottom="4dp">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="36dp"
-                android:layout_marginTop="-6dp"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/menu_nav_home" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:fontFamily="@font/rcbold"
-                android:shadowColor="#CC001A44"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="HOME"
-                android:textColor="@color/white"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Tab 2: EVENT -->
-        <LinearLayout
-            android:id="@+id/navEventTab"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingBottom="4dp">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="31dp"
-                android:layout_marginTop="-10dp"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/menu_nav_event" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:fontFamily="@font/rcbold"
-                android:shadowColor="#CC001030"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="EVENT"
-                android:textColor="@color/white"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center_vertical"
-            android:background="#3300102A" />
-
-        <!-- Tab 3: ADDA -->
-        <LinearLayout
-            android:id="@+id/navAddaTab"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingBottom="4dp">
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="35dp"
-                android:layout_marginTop="-14dp"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/menu_nav_adda" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:fontFamily="@font/rcbold"
-                android:shadowColor="#CC001030"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="ADDA"
-                android:textColor="@color/white"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center_vertical"
-            android:background="#3300102A" />
-
-        <!-- Tab 4: INVENTORY (mapped to imageView22) -->
-        <LinearLayout
-            android:id="@+id/navInventoryTab"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1.06"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingBottom="4dp">
-
-            <ImageView
-                android:id="@+id/imageView22"
-                android:layout_width="37dp"
-                android:layout_height="29dp"
-                android:layout_marginTop="-8dp"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/menu_nav_inventory" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:fontFamily="@font/rcbold"
-                android:shadowColor="#CC001030"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="INVENTORY"
-                android:textColor="@color/white"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center_vertical"
-            android:background="#3300102A" />
-
-        <!-- Tab 5: SOCIAL (mapped to imageView14) -->
-        <LinearLayout
-            android:id="@+id/navSocialTab"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingBottom="4dp">
-
-            <ImageView
-                android:id="@+id/imageView14"
-                android:layout_width="38dp"
-                android:layout_height="29dp"
-                android:layout_marginTop="-8dp"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/menu_nav_social" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:fontFamily="@font/rcbold"
-                android:shadowColor="#CC001030"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="SOCIAL"
-                android:textColor="@color/white"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-    </LinearLayout>
+        app:layout_constraintEnd_toEndOf="@+id/imageView5"
+        app:layout_constraintTop_toTopOf="@+id/imageView16"
+        app:srcCompat="@drawable/snakesbtn" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/computerclassiclayout"

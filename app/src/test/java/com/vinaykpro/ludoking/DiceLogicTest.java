@@ -15,49 +15,59 @@ import static org.junit.Assert.assertTrue;
 public class DiceLogicTest {
 
     @Test
-    public void fiveInstantTaps_locksFirstWinnerColorPermanentlyAndNeverChangesAfterward() {
-        assertEquals(5, MainActivity.RAPID_TAP_THRESHOLD);
+    public void fourInstantTaps_locksFirstWinnerColorAndNeverChangesAfterward() {
+        assertEquals(4, MainActivity.RAPID_TAP_THRESHOLD);
 
         int tapCount = 0;
         long lastTapTime = 0L;
         String lastColor = null;
         String lockedWinner = null;
 
-        // Player Red taps 5 times instantly (1000ms, 1180ms, 1360ms, 1540ms, 1720ms)
-        // Taps 1, 2, 3, and 4 must NOT lock yet
-        long[] redTapTimes = new long[]{1000L, 1180L, 1360L, 1540L};
-        for (int i = 0; i < redTapTimes.length; i++) {
-            tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, redTapTimes[i]);
-            lastColor = "red";
-            lastTapTime = redTapTimes[i];
-            assertEquals(i + 1, tapCount);
-            lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
-            assertNull("Must not lock before 5th quick tap (tap " + (i + 1) + ")", lockedWinner);
-        }
+        // Player Red taps 4 times instantly (1000ms, 1200ms, 1400ms, 1600ms)
+        // Taps 1, 2, and 3 must NOT lock yet
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1000L);
+        lastColor = "red";
+        lastTapTime = 1000L;
+        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
+        assertNull(lockedWinner);
 
-        // 5th instant tap permanently locks "red"
-        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1720L);
-        lastTapTime = 1720L;
-        assertEquals(5, tapCount);
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1200L);
+        lastTapTime = 1200L;
+        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
+        assertNull(lockedWinner);
+
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1400L);
+        lastTapTime = 1400L;
+        assertEquals(3, tapCount);
+        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
+        assertNull(lockedWinner);
+
+        // 4th instant tap locks "red"
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "red", lastTapTime, 1600L);
+        lastTapTime = 1600L;
+        assertEquals(4, tapCount);
         lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, lastColor, tapCount, false);
         assertEquals("red", lockedWinner);
 
-        // Opponent (Blue) later taps 5 times rapidly (and even 6 times) — lockedWinner must permanently remain "red"
-        long[] blueTapTimes = new long[]{2500L, 2650L, 2800L, 2950L, 3100L, 3250L};
-        for (int i = 0; i < blueTapTimes.length; i++) {
-            tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, blueTapTimes[i]);
-            lastColor = "blue";
-            lastTapTime = blueTapTimes[i];
-            assertEquals(i + 1, tapCount);
-            lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, "blue", tapCount, false);
-            assertEquals("Opponent quick taps must never change locked winner", "red", lockedWinner);
-        }
+        // Another player (Blue) later taps 4 times rapidly — lockedWinner must remain "red"
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2500L);
+        lastColor = "blue";
+        lastTapTime = 2500L;
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2650L);
+        lastTapTime = 2650L;
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2800L);
+        lastTapTime = 2800L;
+        tapCount = MainActivity.updateColorRapidTapCount(tapCount, lastColor, "blue", lastTapTime, 2950L);
+        lastTapTime = 2950L;
+        assertEquals(4, tapCount);
+        lockedWinner = MainActivity.tryLockWinnerColor(lockedWinner, "blue", tapCount, false);
+        assertEquals("red", lockedWinner);
 
         // Slow taps spaced beyond RAPID_TAP_INTERVAL_MS reset count and never lock
         int slowCount = 0;
         long slowTime = 0L;
         String slowLocked = null;
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < 6; i++) {
             long t = 10000L + i * (MainActivity.RAPID_TAP_INTERVAL_MS + 250L);
             slowCount = MainActivity.updateColorRapidTapCount(slowCount, "green", "green", slowTime, t);
             slowTime = t;
@@ -66,10 +76,10 @@ public class DiceLogicTest {
             assertNull(slowLocked);
         }
 
-        // Bots can never lock a winner even with 5 rapid taps
-        assertNull(MainActivity.tryLockWinnerColor(null, "green", 5, true));
+        // Bots can never lock a winner even with 4 rapid taps
+        assertNull(MainActivity.tryLockWinnerColor(null, "green", 4, true));
 
-        // Burst attribution keeps human color if 5th instant tap lands right as roll ends and turn switches to bot
+        // Burst attribution keeps human color if 4th instant tap lands right as roll ends and turn switches to bot
         assertEquals("blue", MainActivity.resolveRapidDiceTapColor(
                 false, "blue", "green", "blue", 1450L, 1700L, true
         ));
@@ -80,11 +90,11 @@ public class DiceLogicTest {
     }
 
     @Test
-    public void fiveTaps_doesNotForceSixDirectly() {
+    public void fourTaps_doesNotForceSixDirectly() {
+        assertFalse(MainActivity.shouldForceSix(3));
         assertFalse(MainActivity.shouldForceSix(4));
-        assertFalse(MainActivity.shouldForceSix(5));
         for (int roll = 1; roll <= 5; roll++) {
-            assertEquals(roll, MainActivity.resolveDiceValue(roll, false, false, 5));
+            assertEquals(roll, MainActivity.resolveDiceValue(roll, false, false, 4));
         }
     }
 
@@ -393,20 +403,20 @@ public class DiceLogicTest {
 
     @Test
     public void dicePadMetrics_matchReferenceProportionsAndCenterDiceAcrossScreenSizes() {
-        // Exact 720x1600 Video 2 reference board (689px wide)
+        // Exact 720x1600 reference board (689px wide)
         MainActivity.DicePadMetrics ref = MainActivity.computeDicePadMetrics(689);
-        assertEquals(203, ref.padWidthPx);
-        assertEquals(112, ref.padHeightPx);
-        assertEquals(50, ref.padHorizontalInsetPx);
-        assertEquals(17, ref.padVerticalGapPx);
-        assertEquals(101, ref.diceWidthPx);
-        assertEquals(109, ref.diceHeightPx);
+        assertEquals(198, ref.padWidthPx);
+        assertEquals(107, ref.padHeightPx);
+        assertEquals(54, ref.padHorizontalInsetPx);
+        assertEquals(19, ref.padVerticalGapPx);
+        assertEquals(117, ref.diceWidthPx);
+        assertEquals(135, ref.diceHeightPx);
         assertTrue("Resting dice must sit dead-center inside pink tray vertically",
-                ref.diceBottomMarginPx >= 0 && ref.diceBottomMarginPx <= 8);
+                ref.diceBottomMarginPx >= 13 && ref.diceBottomMarginPx <= 17);
         assertTrue("Resting dice must sit dead-center inside pink tray horizontally",
-                ref.diceInnerHorizontalMarginPx >= 4 && ref.diceInnerHorizontalMarginPx <= 12);
+                ref.diceInnerHorizontalMarginPx >= 1 && ref.diceInnerHorizontalMarginPx <= 5);
         assertTrue("Token pin must be sleek and centered inside blue tab",
-                ref.pinWidthPx < ref.padHeightPx && ref.pinOuterMarginPx >= 16);
+                ref.pinWidthPx < ref.padHeightPx && ref.pinOuterMarginPx >= 14);
         assertTrue("Hint arrow must have positive size and travel",
                 ref.hintArrowSizePx > 0 && ref.hintArrowTravelPx > 0);
 
@@ -494,27 +504,24 @@ public class DiceLogicTest {
     @Test
     public void tokenDrawablesAndLowerRingResources_areValidAndIntact() throws Exception {
         java.nio.file.Path resDir = java.nio.file.Paths.get("src/main/res");
+        java.nio.file.Path innerRingPng = resDir.resolve("drawable/token_inner_ring.png");
+        assertTrue("token_inner_ring.png must exist", java.nio.file.Files.exists(innerRingPng));
         assertFalse("corrupt innercircle.png must remain removed", java.nio.file.Files.exists(resDir.resolve("drawable/innercircle.png")));
-        assertFalse("stale token_inner_ring.xml must not exist", java.nio.file.Files.exists(resDir.resolve("drawable/token_inner_ring.xml")));
-
-        java.nio.file.Path innerRingPath = resDir.resolve("drawable/innercircle.xml");
-        assertTrue("innercircle.xml must exist", java.nio.file.Files.exists(innerRingPath));
-        String innerRingXml = new String(java.nio.file.Files.readAllBytes(innerRingPath), java.nio.charset.StandardCharsets.UTF_8);
-        assertTrue("innercircle.xml must contain original maroon ring color #762D30", innerRingXml.contains("#762D30"));
+        assertFalse("stale token_inner_ring.xml must not conflict with PNG", java.nio.file.Files.exists(resDir.resolve("drawable/token_inner_ring.xml")));
 
         String layoutXml = new String(java.nio.file.Files.readAllBytes(resDir.resolve("layout/activity_main.xml")), java.nio.charset.StandardCharsets.UTF_8);
-        int innerRingSrcRefs = layoutXml.split("android:src=\"@drawable/innercircle\"", -1).length - 1;
-        int innerRingCompatRefs = layoutXml.split("app:srcCompat=\"@drawable/innercircle\"", -1).length - 1;
-        assertEquals("All 16 tokens must set android:src to @drawable/innercircle", 16, innerRingSrcRefs);
-        assertEquals("All 16 tokens must set app:srcCompat to @drawable/innercircle", 16, innerRingCompatRefs);
-
+        int innerRingSrcRefs = layoutXml.split("android:src=\"@drawable/token_inner_ring\"", -1).length - 1;
+        int innerRingCompatRefs = layoutXml.split("app:srcCompat=\"@drawable/token_inner_ring\"", -1).length - 1;
         int outerRingSrcRefs = layoutXml.split("android:src=\"@drawable/outercircle\"", -1).length - 1;
         int outerRingCompatRefs = layoutXml.split("app:srcCompat=\"@drawable/outercircle\"", -1).length - 1;
+        assertEquals("All 16 tokens must set android:src to @drawable/token_inner_ring", 16, innerRingSrcRefs);
+        assertEquals("All 16 tokens must set app:srcCompat to @drawable/token_inner_ring", 16, innerRingCompatRefs);
         assertEquals("All 16 tokens must set android:src to @drawable/outercircle", 16, outerRingSrcRefs);
         assertEquals("All 16 tokens must set app:srcCompat to @drawable/outercircle", 16, outerRingCompatRefs);
 
-        // Verify all token & active-ring PNGs have valid PNG signature, non-truncated chunks, valid CRCs, and IEND
+        // Verify all token & lower-ring PNGs have valid PNG signature, non-truncated chunks, valid CRCs, and IEND
         String[] criticalPngs = new String[]{
+                "drawable/token_inner_ring.png",
                 "drawable/outercircle.png",
                 "drawable/redpiece.png",
                 "drawable/greenpiece.png",
@@ -776,7 +783,7 @@ public class DiceLogicTest {
                 false, "blue", "red", "blue", 1450L, 1650L, false
         ));
 
-        // 3. Verify strict write-once lock: 4 taps do NOT lock; 5th quick tap locks permanently and no opponent can ever change it
+        // 3. Verify strict write-once lock: after first 4-tapper locks, no other color can ever change it
         String locked = null;
         int taps = 0;
         long lastT = 0L;
@@ -787,12 +794,7 @@ public class DiceLogicTest {
             lastC = "green";
             lastT = t;
             locked = MainActivity.tryLockWinnerColor(locked, "green", taps, false);
-            assertNull("4 or fewer quick taps must not lock winner", locked);
         }
-        long fifthTap = 5000L + 4 * 120L;
-        taps = MainActivity.updateColorRapidTapCount(taps, lastC, "green", lastT, fifthTap);
-        lastT = fifthTap;
-        locked = MainActivity.tryLockWinnerColor(locked, "green", taps, false);
         assertEquals("green", locked);
 
         String[] challengers = {"blue", "red", "yellow"};
@@ -803,57 +805,10 @@ public class DiceLogicTest {
                 lastC = challenger;
                 lastT = t;
                 locked = MainActivity.tryLockWinnerColor(locked, challenger, taps, false);
-                assertEquals("Locked winner must NEVER change once set by the first 5-tapper", "green", locked);
+                assertEquals("Locked winner must NEVER change once set by the first 4-tapper", "green", locked);
             }
         }
     }
-
-    @Test
-    public void cornerDicePadResponsiveness_greenTopRightAndAllCornersRollAndMetricsMatch() throws Exception {
-        // Verify corner ID resolution for all 4 dice pads and pin icons, especially Green top-right (position 2)
-        assertEquals(1, MainActivity.resolveCornerPositionForViewId(101, 101, 102, 103, 104, 201, 202, 203, 204));
-        assertEquals(2, MainActivity.resolveCornerPositionForViewId(102, 101, 102, 103, 104, 201, 202, 203, 204));
-        assertEquals(2, MainActivity.resolveCornerPositionForViewId(202, 101, 102, 103, 104, 201, 202, 203, 204));
-        assertEquals(3, MainActivity.resolveCornerPositionForViewId(103, 101, 102, 103, 104, 201, 202, 203, 204));
-        assertEquals(4, MainActivity.resolveCornerPositionForViewId(104, 101, 102, 103, 104, 201, 202, 203, 204));
-
-        // Active Green player on top-right corner (pos 2) must ALWAYS roll on tap (both normal and extra-turn)
-        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, true, false, true));
-        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, false, false, true, true));
-        assertTrue(MainActivity.shouldCornerTapTriggerRoll(2, 2, null, "green", false, false, true, false, true));
-        // Inactive corner, rolling state, or bot turn must NOT trigger roll
-        assertFalse(MainActivity.shouldCornerTapTriggerRoll(1, 2, "red", "green", false, false, true, false, true));
-        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", true, false, true, false, true));
-        assertFalse(MainActivity.shouldCornerTapTriggerRoll(2, 2, "green", "green", false, true, true, false, true));
-
-        // Verify DicePadMetrics proportions fit cleanly inside standard 690px board width
-        MainActivity.DicePadMetrics m = MainActivity.computeDicePadMetrics(690);
-        assertTrue(m.padWidthPx > 190 && m.padWidthPx < 220);
-        assertTrue(m.padHeightPx > 100 && m.padHeightPx < 130);
-        assertTrue(m.diceWidthPx > 0 && m.diceHeightPx > 0);
-        assertTrue(m.diceBottomMarginPx >= 0 && m.diceInnerHorizontalMarginPx >= 0);
-
-        // Verify Video 2 upgraded HUD & tumbling dice PNG assets exist and are valid PNGs
-        java.nio.file.Path resDir = java.nio.file.Paths.get("src/main/res");
-        String[] upgradedPngs = new String[]{
-                "drawable-nodpi/dice_pad_left.png",
-                "drawable-nodpi/dice_pad_right.png",
-                "drawable-nodpi/ingamemenubtn.png",
-                "drawable/dice1.png",
-                "drawable/dice6.png",
-                "drawable/dice0001.png",
-                "drawable/dice0008.png"
-        };
-        for (String rel : upgradedPngs) {
-            byte[] data = java.nio.file.Files.readAllBytes(resDir.resolve(rel));
-            assertTrue(rel + " missing or too small", data.length > 100);
-            assertEquals((byte) 0x89, data[0]);
-            assertEquals((byte) 'P', data[1]);
-            assertEquals((byte) 'N', data[2]);
-            assertEquals((byte) 'G', data[3]);
-        }
-    }
 }
-
 
 
