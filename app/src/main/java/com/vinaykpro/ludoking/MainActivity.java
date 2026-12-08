@@ -227,9 +227,6 @@ public class MainActivity extends AppCompatActivity {
 
 
         private final ObjectAnimator rotateAnimator;
-        private final AnimatorSet readyPulseAnimator;
-        private final float readyRingBaseScale;
-        private final float iconBaseScale;
 
         Piece(String color,ConstraintLayout piece,ImageView readyToPick,ImageView pieceIcon,ImageView pieceStandIcon,int startPosition,float defX,float defY,boolean isBotPiece)
         {
@@ -288,55 +285,18 @@ public class MainActivity extends AppCompatActivity {
                 params.startToStart = pieceIcon.getId();
                 params.endToEnd = pieceIcon.getId();
                 this.readyToPick.setLayoutParams(params);
-                readyRingBaseScale = 1.10f;
-                iconBaseScale = 0.8f;
-                readyToPick.setScaleX(readyRingBaseScale);
-                readyToPick.setScaleY(readyRingBaseScale);
+                readyToPick.setScaleX(1.2f);readyToPick.setScaleY(1.2f);
             } else {
                 pieceStandIcon.setImageResource(R.drawable.token_inner_ring);
                 pieceStandIcon.setVisibility(View.VISIBLE);
                 pieceStandIcon.setAlpha(1.0f);
-                readyRingBaseScale = 1.04f;
-                iconBaseScale = 1.0f;
-                readyToPick.setScaleX(readyRingBaseScale);
-                readyToPick.setScaleY(readyRingBaseScale);
             }
 
-            rotateAnimator = ObjectAnimator.ofFloat(readyToPick, "rotation", 0f, 360f);
-            rotateAnimator.setDuration(2400);
+            rotateAnimator = ObjectAnimator.ofFloat(readyToPick,"rotation",360,0);
+            rotateAnimator.setDuration(900);
             rotateAnimator.setRepeatCount(ObjectAnimator.INFINITE);
             rotateAnimator.setRepeatMode(ObjectAnimator.RESTART);
             rotateAnimator.setInterpolator(new LinearInterpolator());
-
-            float bobLiftPx = -3.2f * displayMetrics.density;
-            ObjectAnimator ringScaleX = ObjectAnimator.ofFloat(readyToPick, View.SCALE_X,
-                    readyRingBaseScale * 0.95f, readyRingBaseScale * 1.07f);
-            ringScaleX.setRepeatCount(ValueAnimator.INFINITE);
-            ringScaleX.setRepeatMode(ValueAnimator.REVERSE);
-
-            ObjectAnimator ringScaleY = ObjectAnimator.ofFloat(readyToPick, View.SCALE_Y,
-                    readyRingBaseScale * 0.95f, readyRingBaseScale * 1.07f);
-            ringScaleY.setRepeatCount(ValueAnimator.INFINITE);
-            ringScaleY.setRepeatMode(ValueAnimator.REVERSE);
-
-            ObjectAnimator iconBobY = ObjectAnimator.ofFloat(pieceIcon, View.TRANSLATION_Y, 0f, bobLiftPx);
-            iconBobY.setRepeatCount(ValueAnimator.INFINITE);
-            iconBobY.setRepeatMode(ValueAnimator.REVERSE);
-
-            ObjectAnimator iconScaleX = ObjectAnimator.ofFloat(pieceIcon, View.SCALE_X,
-                    iconBaseScale, iconBaseScale * 1.06f);
-            iconScaleX.setRepeatCount(ValueAnimator.INFINITE);
-            iconScaleX.setRepeatMode(ValueAnimator.REVERSE);
-
-            ObjectAnimator iconScaleY = ObjectAnimator.ofFloat(pieceIcon, View.SCALE_Y,
-                    iconBaseScale, iconBaseScale * 1.06f);
-            iconScaleY.setRepeatCount(ValueAnimator.INFINITE);
-            iconScaleY.setRepeatMode(ValueAnimator.REVERSE);
-
-            readyPulseAnimator = new AnimatorSet();
-            readyPulseAnimator.playTogether(ringScaleX, ringScaleY, iconBobY, iconScaleX, iconScaleY);
-            readyPulseAnimator.setDuration(650);
-            readyPulseAnimator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
         }
 
         void onClickForBot() {
@@ -374,7 +334,7 @@ public class MainActivity extends AppCompatActivity {
             final float startY = piece.getTranslationY();
             final float targetX = x[startPosition] + pushXForPieces;
             final float targetY = y[startPosition] - pushYForPieces;
-            final float hopHeight = Math.max(10f, blockSize * 0.34f);
+            final float hopHeight = Math.max(18f, blockSize * 0.65f);
 
             piece.animate().cancel();
             ViewCompat.setElevation(piece, 120f);
@@ -392,14 +352,14 @@ public class MainActivity extends AppCompatActivity {
             }
 
             ValueAnimator hopAnimator = ValueAnimator.ofFloat(0f, 1f);
-            hopAnimator.setDuration(230);
+            hopAnimator.setDuration(240);
             hopAnimator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
             hopAnimator.addUpdateListener(animation -> {
                 float t = (float) animation.getAnimatedValue();
-                float arc = (float) Math.sin(Math.PI * t);
+                float arc = 4f * t * (1f - t);
                 piece.setTranslationX(startX + (targetX - startX) * t);
                 piece.setTranslationY(startY + (targetY - startY) * t - (hopHeight * arc));
-                float popScale = 1.0f + (0.30f * arc);
+                float popScale = 1.0f + (0.38f * arc);
                 piece.setScaleX(popScale);
                 piece.setScaleY(popScale);
             });
@@ -412,6 +372,19 @@ public class MainActivity extends AppCompatActivity {
                     piece.setScaleY(1.0f);
                     if (grantExtraTurn) {
                         showStep(1, colour, x[startPosition], y[startPosition]);
+                        if (isSoundOn) {
+                            try {
+                                final MediaPlayer sp = MediaPlayer.create(MainActivity.this, R.raw.safe);
+                                if (sp != null) {
+                                    safeSound = sp;
+                                    sp.start();
+                                    sp.setOnCompletionListener(mediaPlayer -> {
+                                        try { mediaPlayer.release(); } catch (Throwable ignored) {}
+                                    });
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                        }
                         isDiceMovableExtraChance = true;
                         if (!isActiveTurnBot(isBotPiece)) {
                             hintArrow.setVisibility(View.VISIBLE);
@@ -419,22 +392,6 @@ public class MainActivity extends AppCompatActivity {
                     }
                     restoreNormalElevation();
                     checkAdjustments(currBlock);
-                    final float settledScale = piece.getScaleX();
-                    ValueAnimator settle = ValueAnimator.ofFloat(0f, 1f);
-                    settle.setDuration(85);
-                    settle.addUpdateListener(a -> {
-                        float u = (float) a.getAnimatedValue();
-                        float bump = settledScale * (1.0f + 0.07f * (float) Math.sin(Math.PI * u));
-                        piece.setScaleX(bump);
-                        piece.setScaleY(bump);
-                    });
-                    settle.addListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator a) {
-                            checkAdjustments(currBlock);
-                        }
-                    });
-                    settle.start();
                 }
             });
             hopAnimator.start();
@@ -447,7 +404,7 @@ public class MainActivity extends AppCompatActivity {
                             d.roll();
                         }
                     }
-                }, 400);
+                }, 440);
             }
         }
 
@@ -542,16 +499,7 @@ public class MainActivity extends AppCompatActivity {
             if (rotateAnimator.isRunning()) {
                 rotateAnimator.cancel();
             }
-            if (readyPulseAnimator.isRunning()) {
-                readyPulseAnimator.cancel();
-            }
-            readyToPick.setScaleX(readyRingBaseScale);
-            readyToPick.setScaleY(readyRingBaseScale);
-            pieceIcon.setTranslationY(0f);
-            pieceIcon.setScaleX(iconBaseScale);
-            pieceIcon.setScaleY(iconBaseScale);
             rotateAnimator.start();
-            readyPulseAnimator.start();
             if(piece.getScaleX()<1.0f) {
                 piece.setScaleX(0.95f);
                 piece.setScaleY(0.95f);
@@ -566,13 +514,7 @@ public class MainActivity extends AppCompatActivity {
             isClickable = false;
             piece.setClickable(false);
             rotateAnimator.cancel();
-            readyPulseAnimator.cancel();
             readyToPick.setVisibility(View.INVISIBLE);
-            readyToPick.setScaleX(readyRingBaseScale);
-            readyToPick.setScaleY(readyRingBaseScale);
-            pieceIcon.setTranslationY(0f);
-            pieceIcon.setScaleX(iconBaseScale);
-            pieceIcon.setScaleY(iconBaseScale);
             restoreNormalElevation();
             if(currBlock!=-1) {
                 checkAdjustments(currBlock);
@@ -4214,12 +4156,12 @@ public class MainActivity extends AppCompatActivity {
                 case 2:
                     leftMargin = innerFar;
                     topMargin = innerNear;
-                    rotation = -135f;
+                    rotation = 135f;
                     break;
                 case 3:
                     leftMargin = innerNear;
                     topMargin = innerFar;
-                    rotation = 45f;
+                    rotation = -45f;
                     break;
                 case 4:
                 default:
