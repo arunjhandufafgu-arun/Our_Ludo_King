@@ -20,7 +20,6 @@ app/build/
 *.dex
 *.class
 debug.keystore
-debug.keystore.base64
 /captures
 .externalNativeBuild
 .cxx

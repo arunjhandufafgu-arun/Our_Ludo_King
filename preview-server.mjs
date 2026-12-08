@@ -134,10 +134,10 @@ function renderHtml(apk) {
     <img class="icon" src="/assets/icon.png" alt="Ludo King Icon" />
     <div>
       <h1>Ludo King (Android)</h1>
-      <p class="meta">Native Android APK &bull; v8.0.0.278<br />${updatedLabel}</p>
+      <p class="meta">Native Android APK &bull; v8.0.0.279<br />${updatedLabel}</p>
     </div>
     ${downloadBtn}
-    <p class="note">Install the signed APK directly on your Android device.</p>
+    <p class="note">Install the signed APK directly on your Android device. If an older test build is installed, uninstall it once first.</p>
   </main>
 </body>
 </html>`;
