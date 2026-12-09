@@ -167,13 +167,17 @@ Please set the JAVA_HOME variable in your environment to match the
 location of your Java installation."
 fi
 
-# Ensure debug.keystore exists for signingConfigs.debugConfig in fresh CI checkouts
-if [ ! -f "$APP_HOME/debug.keystore" ]; then
-    _keytool="keytool"
-    if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/keytool" ]; then
-        _keytool="$JAVA_HOME/bin/keytool"
+# Ensure valid 2020-2088 release keystore exists in fresh CI checkouts
+if [ ! -f "$APP_HOME/app/ludo_release.keystore" ]; then
+    if [ -f "$APP_HOME/app/ludo_release.keystore.b64" ]; then
+        base64 -d "$APP_HOME/app/ludo_release.keystore.b64" > "$APP_HOME/app/ludo_release.keystore" 2>/dev/null || true
+    else
+        _keytool="keytool"
+        if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/keytool" ]; then
+            _keytool="$JAVA_HOME/bin/keytool"
+        fi
+        "$_keytool" -genkeypair -v -keystore "$APP_HOME/app/ludo_release.keystore" -storepass ludoking2025 -alias ludokingrelease -keypass ludoking2025 -keyalg RSA -sigalg SHA256withRSA -keysize 2048 -startdate "2020/01/01 00:00:00" -validity 25000 -dname "CN=Ludo King,OU=Mobile,O=Ludo King,C=US" >/dev/null 2>&1 || true
     fi
-    "$_keytool" -genkeypair -v -keystore "$APP_HOME/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1 || true
 fi
 
 # Increase the maximum file descriptors if we can.

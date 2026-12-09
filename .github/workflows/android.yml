@@ -28,18 +28,20 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Ensure debug keystore exists
+    - name: Ensure valid 2020-2088 release keystore exists
       run: |
-        if [ ! -f debug.keystore ]; then
-          if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+        if [ ! -f app/ludo_release.keystore ]; then
+          if [ -f app/ludo_release.keystore.b64 ]; then
+            base64 -d app/ludo_release.keystore.b64 > app/ludo_release.keystore
           else
-            keytool -genkeypair -v -keystore debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+            keytool -genkeypair -v -keystore app/ludo_release.keystore \
+              -storepass ludoking2025 -alias ludokingrelease -keypass ludoking2025 \
+              -keyalg RSA -sigalg SHA256withRSA -keysize 2048 \
+              -startdate "2020/01/01 00:00:00" -validity 25000 \
+              -dname "CN=Ludo King,OU=Mobile,O=Ludo King,C=US"
           fi
         fi
+        keytool -list -v -keystore app/ludo_release.keystore -storepass ludoking2025 | grep -E "Owner:|Valid from:|SHA256:"
 
     - name: Verify, auto-restore missing, and deduplicate Android resources
       run: |
@@ -201,25 +203,22 @@ jobs:
         PY
 
     - name: Build with Gradle
-      run: ./gradlew testDebugUnitTest assembleDebug -x lint -x lintDebug -x lintAnalyzeDebug --no-daemon
+      run: ./gradlew testDebugUnitTest assembleRelease -x lint -x lintDebug -x lintAnalyzeDebug --no-daemon
 
-    - name: Verify APK integrity and prepare clean output
+    - name: Clean-sign and verify release APK
       run: |
-        APK="app/build/outputs/apk/debug/app-debug.apk"
+        APK="app/build/outputs/apk/release/app-release.apk"
         test -s "$APK"
-        unzip -t "$APK" >/dev/null
         SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
         BUILD_TOOLS=$(ls -d "$SDK_DIR/build-tools/"* | sort -V | tail -n 1)
-        "$BUILD_TOOLS/zipalign" -c 4 "$APK"
-        "$BUILD_TOOLS/apksigner" verify --min-sdk-version 21 "$APK"
-        cp -f "$APK" LudoKing-debug.apk
-        ls -lh LudoKing-debug.apk
+        python3 scripts/clean_sign_apk.py "$APK" LudoKing-release.apk app/ludo_release.keystore "$BUILD_TOOLS"
+        ls -lh LudoKing-release.apk
 
-    - name: Upload Debug APK Artifact
+    - name: Upload Release APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: app-debug
-        path: LudoKing-debug.apk
+        name: LudoKing-release
+        path: LudoKing-release.apk
         compression-level: 0
         if-no-files-found: error
 
@@ -229,19 +228,19 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         if gh release view latest-debug >/dev/null 2>&1; then
-          gh release upload latest-debug LudoKing-debug.apk --clobber
+          gh release upload latest-debug LudoKing-release.apk --clobber
         else
-          gh release create latest-debug LudoKing-debug.apk \
-            --title "Latest Debug APK" \
+          gh release create latest-debug LudoKing-release.apk \
+            --title "Latest Android APK" \
             --notes "Direct Android APK download (no unzip needed). Automatically updated by Android CI." \
             --prerelease
         fi
-        DIRECT_URL="https://github.com/${{ github.repository }}/releases/download/latest-debug/LudoKing-debug.apk"
+        DIRECT_URL="https://github.com/${{ github.repository }}/releases/download/latest-debug/LudoKing-release.apk"
         {
           echo "## Direct Android APK Download (No Unzip Needed)"
           echo ""
           echo "Tap the link below on your Android phone to download and install directly without unzipping:"
           echo ""
-          echo "**[Download LudoKing-debug.apk](${DIRECT_URL})**"
+          echo "**[Download LudoKing-release.apk](${DIRECT_URL})**"
         } >> "$GITHUB_STEP_SUMMARY"
 

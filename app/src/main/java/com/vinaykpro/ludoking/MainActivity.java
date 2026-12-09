@@ -2926,10 +2926,10 @@ public class MainActivity extends AppCompatActivity {
         isDiceMovableExtraChance = false;
         float total = onePercentWidth * 40;
         float homeCircleWidth = (float) ((total * 0.64) * 0.25);
-        int pinWidthPx = Math.max(24, Math.round((float) pxWidth * 0.0680f));
-        int pinHeightPx = Math.max(32, Math.round(pinWidthPx * (106f / 80f)));
-        int ringSizePx = Math.max(18, Math.round((float) pxWidth * 0.0565f));
-        int ringCenterYPx = Math.round(pinHeightPx * 0.915f);
+        int pinWidthPx = Math.max(28, Math.round((float) pxWidth * 0.0785f));
+        int pinHeightPx = Math.max(36, Math.round(pinWidthPx * (106f / 80f)));
+        int ringSizePx = Math.max(20, Math.round((float) pxWidth * 0.0680f));
+        int ringCenterYPx = Math.round(pinHeightPx * 0.895f);
         int ringTopMarginPx = Math.max(0, ringCenterYPx - (ringSizePx / 2));
         int containerWidthPx = Math.max(pinWidthPx, ringSizePx + Math.round((float) pxWidth * 0.008f));
         int containerHeightPx = ringTopMarginPx + ringSizePx + Math.max(2, Math.round((float) pxWidth * 0.004f));

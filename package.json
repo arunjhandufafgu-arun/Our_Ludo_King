@@ -4,6 +4,6 @@
   "scripts": {
     "dev": "node preview-server.mjs",
     "start": "node preview-server.mjs",
-    "build": "./gradlew assembleDebug --no-daemon"
+    "build": "./gradlew assembleRelease --no-daemon"
   }
 }

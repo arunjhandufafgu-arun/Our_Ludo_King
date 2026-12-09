@@ -16,6 +16,8 @@ const ALLOWED_ASSETS = new Map([
 
 function getApkInfo() {
   const candidates = [
+    path.join(__dirname, '.build-outputs', 'LudoKing-release.apk'),
+    path.join(__dirname, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
     path.join(__dirname, '.build-outputs', 'app-debug.apk'),
     path.join(__dirname, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk'),
   ];
@@ -40,7 +42,7 @@ function getApkInfo() {
 
 function renderHtml(apk) {
   const downloadBtn = apk.exists
-    ? `<a class="btn-primary" href="/download/app-debug.apk" download="LudoKing-debug.apk">Download Android APK (${apk.sizeMb} MB)</a>`
+    ? `<a class="btn-primary" href="/download/LudoKing.apk" download="LudoKing.apk">Download Android APK (${apk.sizeMb} MB)</a>`
     : `<span class="btn-disabled">APK Not Built Yet</span>`;
 
   const updatedLabel = apk.updatedAt
@@ -134,10 +136,10 @@ function renderHtml(apk) {
     <img class="icon" src="/assets/icon.png" alt="Ludo King Icon" />
     <div>
       <h1>Ludo King (Android)</h1>
-      <p class="meta">Native Android APK &bull; v8.0.0.279<br />${updatedLabel}</p>
+      <p class="meta">Signed Release APK &bull; v8.0.0.281<br />${updatedLabel}</p>
     </div>
     ${downloadBtn}
-    <p class="note">Install the signed APK directly on your Android device. If an older test build is installed, uninstall it once first.</p>
+    <p class="note">Signed non-debuggable release APK ready for direct Android installation.</p>
   </main>
 </body>
 </html>`;
@@ -152,19 +154,48 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (urlPath === '/download/app-debug.apk') {
+  if (urlPath === '/download/LudoKing.apk' || urlPath === '/download/app-debug.apk') {
     const apk = getApkInfo();
     if (!apk.exists || !apk.path) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('APK not found');
       return;
     }
-    res.writeHead(200, {
+    const baseHeaders = {
       'Content-Type': 'application/vnd.android.package-archive',
-      'Content-Length': apk.sizeBytes,
-      'Content-Disposition': 'attachment; filename="LudoKing-debug.apk"',
+      'Content-Disposition': 'attachment; filename="LudoKing.apk"',
+      'Accept-Ranges': 'bytes',
       'Cache-Control': 'no-cache',
+    };
+    const range = req.headers.range;
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (m) {
+        const start = m[1] ? Number(m[1]) : 0;
+        const end = m[2] ? Math.min(Number(m[2]), apk.sizeBytes - 1) : apk.sizeBytes - 1;
+        if (start <= end && start < apk.sizeBytes) {
+          res.writeHead(206, {
+            ...baseHeaders,
+            'Content-Range': `bytes ${start}-${end}/${apk.sizeBytes}`,
+            'Content-Length': end - start + 1,
+          });
+          if (req.method === 'HEAD') {
+            res.end();
+            return;
+          }
+          fs.createReadStream(apk.path, { start, end }).pipe(res);
+          return;
+        }
+      }
+    }
+    res.writeHead(200, {
+      ...baseHeaders,
+      'Content-Length': apk.sizeBytes,
     });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     fs.createReadStream(apk.path).pipe(res);
     return;
   }
